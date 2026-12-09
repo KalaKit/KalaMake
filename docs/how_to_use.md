@@ -150,8 +150,8 @@ Describes which target to aim for, used for cross-compilation. Only one value is
 Available values:
 - linux-gnu    - create a linux binary on windows or linux (uses glibc)
 - linux-musl   - create a linux binary on windows or linux (uses musl)
-- windows-gnu  - create a msvc-style windows binary on windows or linux
-- windows-msvc - create a gnu-style windows binary on windows or linux
+- windows-msvc - create a msvc-style windows binary on windows or linux
+- windows-gnu  - create a gnu-style windows binary on windows or linux
 
 Target type is not supported in Java and Python.
     
