@@ -1121,14 +1121,18 @@ void Compile_Final(const GlobalData& globalData)
 			else
 			{
 #ifdef _WIN32
-				compiler = "lib";
+				if (globalData.targetProfile.targetType != TargetType::WINDOWS_MSVC)
+				{
+					compiler = "ar rcs";
+				}
+				else compiler = "lib";
 #else
 				compiler = "ar rcs";
 #endif
 			}
 
 			command += compiler;
-
+			
 			if (compiler == "zig")
 			{
 				StandardType standardType = globalData.targetProfile.standard;

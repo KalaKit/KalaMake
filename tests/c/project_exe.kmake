@@ -4,7 +4,7 @@
 name-shared: "test_sha"
 dir-win-shared: "build\sha-release-"
 dir-lin-shared: "build/sha-release-"
-name-static: test_sta
+name-static: "test_sta"
 dir-win-static: "build\sta-release-"
 dir-lin-static: "build/sta-release-"
 

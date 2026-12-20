@@ -5,6 +5,7 @@ binaryname: "test_exe"
 binarytype: "executable"
 buildtype: "release"
 compiler: "zig"
+standard: "zig"
 sources: "src/basic"
 customflags: "export-vscode-sln"
 

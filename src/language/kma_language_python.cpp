@@ -24,9 +24,7 @@ using KalaMake::Core::KalaMakeCore;
 using KalaMake::Language::GlobalData;
 using KalaMake::Core::BinaryType;
 using KalaMake::Core::CompilerLauncherType;
-using KalaMake::Core::StandardType;
 using KalaMake::Core::TargetType;
-using KalaMake::Core::BuildType;
 using KalaMake::Core::WarningLevel;
 using KalaMake::Core::CustomFlag;
 using KalaMake::Core::Generate;
@@ -111,23 +109,11 @@ void PreCheck(GlobalData& globalData)
 			"LANGUAGE_PYTHON",
 			"Field 'compilerlauncher' is not supported in Python!");
     }
-    if (globalData.targetProfile.standard != StandardType::INVALID)
-    {
-        KalaMakeCore::ForceClose(
-			"LANGUAGE_PYTHON",
-			"Field 'standard' is not supported in Python!");
-    }
     if (globalData.targetProfile.targetType != TargetType::INVALID)
     {
         KalaMakeCore::ForceClose(
 			"LANGUAGE_PYTHON",
 			"Field 'targettype' is not supported in Python!");
-    }
-    if (globalData.targetProfile.buildType != BuildType::INVALID)
-    {
-        KalaMakeCore::ForceClose(
-			"LANGUAGE_PYTHON",
-			"Field 'buildtype' is not supported in Python!");
     }
     if (!globalData.targetProfile.headers.empty())
     {

@@ -3,7 +3,9 @@
 #global
 binaryname: "py-test"
 binarytype: "executable"
+buildtype: "release"
 compiler: "python"
+standard: "py"
 sources: "src"
 customflags: "export-vscode-sln"
 

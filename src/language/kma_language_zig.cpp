@@ -23,7 +23,6 @@ using KalaMake::Core::KalaMakeCore;
 using KalaMake::Language::GlobalData;
 using KalaMake::Core::BinaryType;
 using KalaMake::Core::CompilerLauncherType;
-using KalaMake::Core::StandardType;
 using KalaMake::Core::TargetType;
 using KalaMake::Core::BuildType;
 using KalaMake::Core::WarningLevel;
@@ -114,12 +113,6 @@ void PreCheck(GlobalData& globalData)
     // ENSURE UNSUPPORTED FIELDS ARE NOT USED
     //
 
-    if (globalData.targetProfile.standard != StandardType::INVALID)
-    {
-        KalaMakeCore::ForceClose(
-			"LANGUAGE_ZIG",
-			"Field 'standard' is not supported in Zig!");
-    }
     if (globalData.targetProfile.compilerLauncher != CompilerLauncherType::INVALID)
     {
         KalaMakeCore::ForceClose(
@@ -132,12 +125,6 @@ void PreCheck(GlobalData& globalData)
 			"LANGUAGE_ZIG",
 			"Field 'headers' is not supported in Zig!");
     }
-    if (!globalData.targetProfile.links.empty())
-	{
-		KalaMakeCore::ForceClose(
-			"LANGUAGE_ZIG",
-			"Field 'links' is not supported in Zig!");
-	}
     if (globalData.targetProfile.warningLevel != WarningLevel::TYPE_INVALID)
     {
         KalaMakeCore::ForceClose(

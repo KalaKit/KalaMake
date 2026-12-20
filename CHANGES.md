@@ -3,6 +3,15 @@
 ## 2.1.0
 
 - standardized enums across KalaHeaders, KalaCLI and KalaMake
+- xavi99 discovered that mingw doesn't use ar rcs as the correct linker when using windows-gnu target type
+- added support for java27
+- added "asm" standard, added "nasm" and "masm" compiler
+- zig requires "zig" standard, python requires "py" standard, assembly requires "asm" standard
+- fixed source discovery for non-c/cpp languages
+- fixed zig files reaching the c/cpp backend
+- fixed zig auto-assigning job count
+- fixed zig "'links' not supported"
+- fixed rust linking for linux-gnu and linux-musl targets by using clang with lld
 
 ## 2.0.3
 

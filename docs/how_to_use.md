@@ -16,7 +16,7 @@ KalaMake uses files with the `.kmake` extension to define build configurations. 
 
 The structure of a `.kmake` file is based on two core concepts: **categories** and **fields**. Comments are written using `//` and can be placed at the start of an empty line or at the end of any  existing line. Comments and empty lines are ignored during parsing.
 
-Each category may only appear once in a `.kmake` file except profiles as long as their name is unique. The **version** and **global** categories must always be present. Each category except the **version** category contains fields and most fields require a value separated by `: `. Field and category order is irrelevant and you can structure it however you like as long as you understand that the content of one category ends at the start of the next line that starts with `#`. Commas split values only for fields that support multiple values. References do not use commas as value separators.
+Each category may only appear once in a `.kmake` file except profiles as long as their name is unique. The **version** and **global** categories must always be present. Each category except the **version** category contains fields and most fields require a value separated by `: `. Field and category order is irrelevant and you can structure it however you like as long as you understand that the content of one category ends at the start of the next line that starts with `#`. Commas split values only for fields and references that support multiple values.
 
 Each `.kmake` file must contain the `#version` and `#global` categories, `#references` and `#profile` are optional.
 
@@ -38,17 +38,17 @@ Example:
 
 ## References category
 
-The references category tells KalaMake what the available references are for the rest of this `.kmake` file. Defined references are added with `${myref}` and defined in the references category. Each reference field name must be unique, reference field values must not contain more than one value. References are special - they allow the use of commas but only as the value of a reference, not for splitting values like with sources, headers, links, linkflags, compileflags or customflags.
+The references category tells KalaMake what the available references are for the rest of this `.kmake` file. References are accessed with `${myref}` and can contain one or more values. Each reference field name must be unique. References can use previously defined references and system environment variables.
 
 Example:
 ```
 #references
-myref: "123456"
-myref2: "334455"
+mycompiler: "clang++"
+mystandard: "c++20"
 
 #global
-compiler: "${myref}"
-standard: "${myref2}"
+compiler: "${mycompiler}"
+standard: "${mystandard}"
 ```
 
 ---
@@ -141,11 +141,13 @@ Available values:
 - rust21
 - rust24
 
-Standard is not supported in Zig and Python.
+- zig
+- py
+- asm
     
 ### targettype
 
-Describes which target to aim for, used for cross-compilation. Only one value is allowed. Leave empty for current platform. Windows doesnt have a 'windows-msvc' equivalent so that cannot be passed as a target type.
+Describes which target to aim for, used for cross-compilation. Only one value is allowed. Omit this field to use the current platform.
 
 Available values:
 - linux-gnu    - create a linux binary on windows or linux (uses glibc)
@@ -157,13 +159,13 @@ Target type is not supported in Java and Python.
     
 ### jobs
 
-Describes how many jobs to use for the compilation pass. More jobs = more parallel threads for each source script. It is recommended to have up to 2x as many jobs as you have logical cores available on your cpu, limited from 1 to 65535. Only one value is allowed.
+Describes how many jobs to use for the compilation pass. More jobs = more parallel threads for each source script. It is recommended to have up to 2x as many jobs as you have logical cores available on your cpu, limited from 1 to 65535. If not specified, the logical core count of your cpu is used. Only one value is allowed.
 
-Jobs are not supported in Java, Zig, Python and Rust.
+Jobs are not supported in Java, Python and Rust.
 
 ### binaryname
 
-Give a name for what your binary will be called. Extension is not needed. Only one value is allowed.
+Give a name for what your binary will be called, limited to 3-50 bytes. Extension is not needed. Only one value is allowed.
 
 C/C++, Zig and Rust always add lib in front of their binary name on Linux if its missing.
 
@@ -179,25 +181,25 @@ Available values:
 
 Release, reldebug and minsizerel are the same in Java.
 
-Build type is not supported in Python.
+Build type is required but unused in Python.
     
 ### buildpath
 
-Describes what folder to build the binary into. Accepts relative or full paths. Only one value is allowed.
+Describes what folder to build the binary into. Accepts relative or full paths. The folder is created if it does not exist. Only one value is allowed.
 
 ### sources
 
-Describes what sources this binary will use. Supports relative and full paths to files and folders, supports recursive and non-recursive globbing with `*` and `**`. Can add multiple values.
+Describes what sources this binary will use. Supports relative and full paths to existing files and folders. Folders are searched recursively for source files. Can add multiple values. C, C++ and Zig support .o/.obj files.
 
 ### headers
 
-Describes what headers this binary will use. Supports relative and full paths to folders, individual files are not allowed, supports recursive and non-recursive globbing with `*` and `**`. Can add multiple values.
+Describes what headers this binary will use. Supports relative and full paths to folders, individual files are not allowed. Can add multiple values.
 
 Headers are not supported in Java, Zig, Python and Rust.
 
 ### links
 
-Describes what libraries this binary will link to. Supports relative and full paths files and to folders, supports recursive and non-recursive globbing with `*` and `**`, supports system library paths if added without slashes to indicate directory traversal. Can add multiple values.
+Describes what libraries this binary will link to. Supports relative and full paths to existing library files and system library names without directory paths. Can add multiple values.
 
 Java only supports one directory value in the links field. Use it as the directory where your jar libraries are that you wish to include during jpackage phase.
 

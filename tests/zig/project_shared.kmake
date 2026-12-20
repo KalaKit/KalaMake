@@ -3,6 +3,7 @@
 #global
 binarytype: "shared"
 compiler: "zig"
+standard: "zig"
 sources: "src/lib"
 customflags: "export-vscode-sln"
 

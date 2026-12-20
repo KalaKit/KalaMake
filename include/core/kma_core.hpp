@@ -173,6 +173,15 @@ namespace KalaMake::Core
 		GCC,
 		//Linux, GNU flags, defaults to C++
 		GPP,
+		
+		//
+		// ASSEMBLY
+		//
+		
+		//Windows + linux
+		NASM,
+		//Windows + linux
+		MASM,
 
 		//
 		// OTHERS
@@ -231,6 +240,7 @@ namespace KalaMake::Core
 		JAVA_24,
 		JAVA_25,
 		JAVA_26,
+		JAVA_27,
 
 		//
 		// RUST
@@ -239,7 +249,15 @@ namespace KalaMake::Core
 		RUST_15,
 		RUST_18,
 		RUST_21,
-		RUST_24
+		RUST_24,
+		
+		//
+		// OTHER
+		//
+		
+		ZIG,
+		PYTHON,
+		ASSEMBLY
 	};
 
 	//Allowed target types that can be added to the targettype field,
@@ -353,7 +371,7 @@ namespace KalaMake::Core
 		//supported by all languages
 		CompilerType compiler{};
 		//which language standard is used to compile this source code,
-		//only for C, C++, Java and Zig
+		//supported by all languages
 		StandardType standard{};
 		//what is the target platform of the binary,
 		//only for C, C++, Zig and Rust

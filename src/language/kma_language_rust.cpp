@@ -610,13 +610,13 @@ void Compile_Final(const GlobalData& globalData)
             case TargetType::LINUX_GNU:
             {
                 command += " --target " + string(target_type_rust_linux_gnu);
-                command += " -C linker=lld";
+                command += " -C linker=clang -C link-arg=-fuse-ld=lld";
                 break;
             }
             case TargetType::LINUX_MUSL:
             {
                 command += " --target " + string(target_type_rust_linux_musl);
-                command += " -C linker=lld";
+                command += " -C linker=clang -C link-arg=-fuse-ld=lld";
                 break;
             }
             case TargetType::WINDOWS_GNU:

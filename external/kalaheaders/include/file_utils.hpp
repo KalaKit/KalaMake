@@ -18,6 +18,8 @@
 
 #include <string>
 #include <vector>
+#include <array>
+#include <span>
 #include <sstream>
 #include <fstream>
 #include <algorithm>
@@ -36,6 +38,8 @@ namespace KalaHeaders::KalaFile
 	using std::string;
 	using std::string_view;
 	using std::vector;
+	using std::array;
+	using std::span;
 	using std::ostringstream;
 	using std::istreambuf_iterator;
 	using std::ifstream;
@@ -113,7 +117,7 @@ namespace KalaHeaders::KalaFile
 		size_t start{};
 		size_t end{};
 	};
-	
+
 	//Converts file_time_type to local time
 	KNODISCARD
 	inline string TimeToString(file_time_type time)
@@ -122,10 +126,10 @@ namespace KalaHeaders::KalaFile
 			time
 			- file_time_type::clock::now()
 			+ system_clock::now());
-			
+
 		time_t tt = system_clock::to_time_t(sctp);
 		tm local{};
-		
+
 #ifdef _WIN32
 		localtime_s(&local, &tt);
 #else
@@ -134,7 +138,7 @@ namespace KalaHeaders::KalaFile
 
 		char buf[64]{};
 		strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M:%S", &local);
-		
+
 		return string(buf);
 	}
 
@@ -143,7 +147,7 @@ namespace KalaHeaders::KalaFile
 	//If ignoreWildcards is true then '*' is also safe
 	KNODISCARD
 	inline constexpr bool HasAnyUnsafePathChar(
-		string_view origin, 
+		string_view origin,
 		bool ignoreWildcards = false)
 	{
 		for (unsigned char c : origin)
@@ -161,6 +165,75 @@ namespace KalaHeaders::KalaFile
 			}
 		}
 		return false;
+	}
+
+	//Calculates the CRC32 checksum of the provided binary data
+	KNODISCARD
+	inline u32 GetChecksum(span<const u8> data)
+	{
+		static constexpr array<u32, 256> table = []
+		{
+			array<u32, 256> result{};
+
+			for (u32 i = 00; i < 256; i++)
+			{
+				u32 crc = i;
+
+				for (u8 bit = 0; bit < 8; bit++)
+				{
+					crc = (crc & 1)
+						? (crc >> 1) ^ 0xEDB88320
+						: crc >> 1;
+				}
+
+				result[i] = crc;
+			}
+
+			return result;
+		}();
+
+		u32 crc = 0xFFFFFFFF;
+
+		for (const u8 byte : data)
+		{
+			crc = (crc >> 8) ^ table[(crc ^ byte) & 0xFF];
+		}
+
+		return crc ^ 0xFFFFFFFF;
+	}
+	//Calculates the CRC64 checksum of the provided binary data
+	KNODISCARD
+	inline u64 GetChecksum64(span<const u8> data)
+	{
+		static constexpr array<u64, 256> table = []
+		{
+			array<u64, 256> result{};
+
+			for (u32 i = 00; i < 256; i++)
+			{
+				u64 crc = i;
+
+				for (u8 bit = 0; bit < 8; bit++)
+				{
+					crc = (crc & 1)
+						? (crc >> 1) ^ 0xC96C5795D7870F42ULL
+						: crc >> 1;
+				}
+
+				result[i] = crc;
+			}
+
+			return result;
+		}();
+
+		u64 crc = 0xFFFFFFFFFFFFFFFFULL;
+
+		for (const u8 byte : data)
+		{
+			crc = (crc >> 8) ^ table[(crc ^ byte) & 0xFF];
+		}
+
+		return crc ^ 0xFFFFFFFFFFFFFFFFULL;
 	}
 
 	//
@@ -2606,14 +2679,16 @@ namespace KalaHeaders::KalaFile
 		return result;
 	}
 	
-	//Write any little endian signed or unsigned integer to a binary vector, returns false on failure
+	//Write any little endian signed or unsigned integer to a binary vector, returns false on failure,
+	//set allowResize to false if you want to enforce fixed size
 	template<typename T>
 		requires(is_integral_v<T> && !is_same_v<T, bool>)
 	KNODISCARD
 	inline constexpr bool WriteInt(
 		vector<u8>& data,
 		size_t offset,
-		T value)
+		T value,
+		bool allowResize = true)
 	{
 		using U = make_unsigned_t<T>;
 
@@ -2622,6 +2697,12 @@ namespace KalaHeaders::KalaFile
 
 		if (offset == scast<size_t>(-1))
 		{
+			if (!allowResize
+				|| byteCount > data.max_size() - data.size())
+			{
+				return false;
+			}
+
 			for (size_t i = 0; i < byteCount; i++)
 			{
 				data.push_back(scast<u8>(bits >> (i * 8)));
@@ -2638,6 +2719,8 @@ namespace KalaHeaders::KalaFile
 		if (offset > data.size()
 			|| byteCount > data.size() - offset)
 		{
+			if (!allowResize) return false;
+
 			data.resize(offset + byteCount);
 		}
 

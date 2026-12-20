@@ -4,6 +4,9 @@
 //Read LICENSE.md for more information.
 
 #include "core/kma_core.hpp"
+#include <filesystem>
+#include <string>
+#include <utility>
 
 #if _WIN32
 #include <windows.h>
@@ -115,6 +118,8 @@ constexpr string_view compiler_gpp      = "g++";
 constexpr string_view compiler_java     = "java";
 constexpr string_view compiler_python   = "python";
 constexpr string_view compiler_rust     = "rust";
+constexpr string_view compiler_nasm     = "nasm";
+constexpr string_view compiler_masm     = "masm";
 
 constexpr string_view standard_c89    = "c89";
 constexpr string_view standard_c99    = "c99";
@@ -145,10 +150,14 @@ constexpr string_view standard_java23 = "java23";
 constexpr string_view standard_java24 = "java24";
 constexpr string_view standard_java25 = "java25";
 constexpr string_view standard_java26 = "java26";
+constexpr string_view standard_java27 = "java27";
 constexpr string_view standard_rust15 = "rust15";
 constexpr string_view standard_rust18 = "rust18";
 constexpr string_view standard_rust21 = "rust21";
 constexpr string_view standard_rust24 = "rust24";
+constexpr string_view standard_zig    = "zig";
+constexpr string_view standard_python = "py";
+constexpr string_view standard_asm    = "asm";
 
 constexpr string_view target_type_linux_gnu    = "linux-gnu";
 constexpr string_view target_type_linux_musl   = "linux-musl";
@@ -244,14 +253,17 @@ static const unordered_map<CompilerType, string_view, EnumHash<CompilerType>> co
     { CompilerType::CLANG_CL, compiler_clang_cl },
     { CompilerType::CL,       compiler_cl },
 
-    { CompilerType::CLANG,   compiler_clang },
-    { CompilerType::CLANGPP, compiler_clangpp },
-    { CompilerType::GCC,     compiler_gcc },
-    { CompilerType::GPP,     compiler_gpp },
+    { CompilerType::CLANG,    compiler_clang },
+    { CompilerType::CLANGPP,  compiler_clangpp },
+    { CompilerType::GCC,      compiler_gcc },
+    { CompilerType::GPP,      compiler_gpp },
 
-    { CompilerType::JAVA,   compiler_java },
-    { CompilerType::PYTHON, compiler_python },
-    { CompilerType::RUST,   compiler_rust }
+    { CompilerType::JAVA,     compiler_java },
+    { CompilerType::PYTHON,   compiler_python },
+    { CompilerType::RUST,     compiler_rust },
+    
+    { CompilerType::NASM,     compiler_nasm },
+    { CompilerType::MASM,     compiler_masm }
 };
 
 static const unordered_map<StandardType, string_view, EnumHash<StandardType>> standardTypes =
@@ -287,11 +299,16 @@ static const unordered_map<StandardType, string_view, EnumHash<StandardType>> st
     { StandardType::JAVA_24, standard_java24 },
     { StandardType::JAVA_25, standard_java25 },
     { StandardType::JAVA_26, standard_java26 },
+    { StandardType::JAVA_27, standard_java27 },
 
     { StandardType::RUST_15, standard_rust15 },
     { StandardType::RUST_18, standard_rust18 },
     { StandardType::RUST_21, standard_rust21 },
-    { StandardType::RUST_24, standard_rust24 }
+    { StandardType::RUST_24, standard_rust24 },
+    
+    { StandardType::ZIG,      standard_zig },
+    { StandardType::PYTHON,   standard_python },
+    { StandardType::ASSEMBLY, standard_asm }
 };
 
 static const unordered_map<TargetType, string_view, EnumHash<TargetType>> targetTypes =
@@ -469,12 +486,8 @@ namespace KalaMake::Core
         case CompilerType::GCC:
         case CompilerType::GPP:
         {
-            if (c == CompilerType::ZIG
-                && globalData.targetProfile.standard == StandardType::INVALID)
-            {
-                LanguageCore::Compile_Zig(globalData);
-            }
-            else LanguageCore::Compile_C_CPP(globalData);
+            if (c == CompilerType::ZIG) LanguageCore::Compile_Zig(globalData);
+            else                        LanguageCore::Compile_C_CPP(globalData);
 
             if (isInHeadlessMode) exit(0);
             return;
@@ -1122,6 +1135,8 @@ string GetGlobalData(const vector<string>& content)
             }
         }
     }
+    
+    bool autoAssignedJobs{};
 
     //only c/c++ compilers can auto-assign job if not assigned
     if (compiler == compiler_clang_cl
@@ -1135,17 +1150,13 @@ string GetGlobalData(const vector<string>& content)
         if (!isValidating
             && !foundJobs)
         {
-            string jobsCount = to_string(GetThreadCount());
+            autoAssignedJobs = true;
+        
             finalCategoryContent.second.push_back(
                 { 
                     "jobs", 
-                    { jobsCount } 
+                    { to_string(GetThreadCount()) } 
                 });
-
-            Log::Print(
-                "Set jobs count to '" + jobsCount + "' because it was not assigned.",
-                "KMAKE_CORE",
-                LogType::LOG_INFO);
         }
     }
     else
@@ -1322,7 +1333,11 @@ string GetGlobalData(const vector<string>& content)
                 .value = std::move(combined)
             });
     }
-
+    
+    string resolvedCompiler{};
+    string compilerErr = translate_reference(compiler, resolvedCompiler);
+    if (!compilerErr.empty()) return compilerErr;
+    
     auto try_parse_jobs = [](string_view text) -> bool
         {
             u16 jobs{};
@@ -1532,9 +1547,27 @@ string GetGlobalData(const vector<string>& content)
                     targetTypes, 
                     globalData.targetProfile.targetType);
             }
+            //prevent setting job count for zig standard,
+            //easiest solution because it works, even though we set job count local value earlier which we shouldn't
+            //but doesn't affect anything in globalData.targetProfile.jobs with this fix so i don't really care
             if (fieldBlock.fieldName == field_jobs)
             {
-                globalData.targetProfile.jobs = scast<u16>(stoul(expanded));
+                //only reports it if user didn't manually assign jobs for zig standard
+                if (autoAssignedJobs
+                    && globalData.targetProfile.standard != StandardType::ZIG)
+                {
+                    Log::Print(
+                        "Set jobs count to '" + to_string(scast<u16>(stoul(expanded))) + "' because it was not assigned.",
+                        "KMAKE_CORE",
+                        LogType::LOG_INFO);   
+                }
+                
+                if (!autoAssignedJobs
+                    || (autoAssignedJobs
+                    && globalData.targetProfile.standard != StandardType::ZIG))
+                {
+                    globalData.targetProfile.jobs = scast<u16>(stoul(expanded));
+                }
             }
             if (fieldBlock.fieldName == field_binary_name)
             {
@@ -1662,21 +1695,37 @@ string GetGlobalData(const vector<string>& content)
                         }
                     }
 
-                    //links must lead to full path if not system lib
-                    if (fieldBlock.fieldName == field_links
-                        && path(val).has_parent_path()
-                        && !is_regular_file(absolute(val)))
+                    //validate library paths
+                    if (fieldBlock.fieldName == field_links)
                     {
-                        return 
-                            "Failed to parse field '" + fieldBlock.fieldName
-                            + "' value '" + val + "' in category '" 
-                            + finalCategoryContent.first + "' because it does not exist!";
+                        path absPath = absolute(val);
+                        
+                        //java requires a directory containing JAR files
+                        if (resolvedCompiler == compiler_java)
+                        {
+                            if (!is_directory(absPath))
+                            {
+                                return 
+                                	"Failed to parse field '" + fieldBlock.fieldName
+                                	+ "' value '" + val + "' in category '"
+                                	+ finalCategoryContent.first + "' because it is not an existing directory!";
+                            }
+                        }
+                        //non-system libraries must be existing files
+                        else if (path(val).has_parent_path()
+                        	&& !is_regular_file(absPath))
+                        {
+                        	return
+                                "Failed to parse field '" + fieldBlock.fieldName
+                                + "' value '" + val + "' in category '"
+                                + finalCategoryContent.first + "' because it is not an existing directory!";
+                        }
                     }
 
                     if (fieldBlock.fieldName == field_custom_flags
                         && !ContainsValue(customFlags, val))
                     {
-                        return 
+                        return
                             "Failed to parse field '" + fieldBlock.fieldName
                             + "' value '" + val + "' in category '" 
                             + finalCategoryContent.first + "' because it is invalid!";
@@ -1687,30 +1736,74 @@ string GetGlobalData(const vector<string>& content)
                 }
             }
         }
+        
+        //java only supports one library directory
+        if (fieldBlock.fieldName == field_links
+            && resolvedCompiler == compiler_java
+            && finalValues.size() != 1)
+        {
+            return
+                "Failed to parse field 'links' in category '" + finalCategoryContent.first 
+                + "' because Java only supports one library directory!";
+        }
+        
         fieldBlock.fieldValues = std::move(finalValues);
 
         if (fieldBlock.fieldName == field_sources)
         {
             for (const string& value : fieldBlock.fieldValues)
             {
+                auto is_valid_source = [](string_view ext) -> bool
+                    {
+                        return ext == ".c"
+                            || ext == ".cc"
+                            || ext == ".cpp"
+                            || ext == ".cxx"
+                            || ext == ".py"
+                            || ext == ".rs"
+                            || ext == ".zig"
+                            || ext == ".java"
+                            || ext == ".asm"
+                            || ext == ".s"
+                            || ext == ".S"
+                            || ext == ".o"
+                            || ext == ".obj";
+                    };
+                
                 if (is_directory(value))
                 {
                     for (const auto& entry : recursive_directory_iterator(value))
                     {
-                        if (!entry.is_regular_file()) continue;
+                        if (entry.is_directory()) continue;
 
-                        const path& file = entry.path();
-                        string ext = file.extension().string();
-
-                        if (ext == ".c"
-                            || ext == ".cc"
-                            || ext == ".cpp")
+                        if (is_valid_source(path(entry).extension().string()))
                         {
-                            globalData.targetProfile.sources.push_back(file);
+                            globalData.targetProfile.sources.push_back(entry.path());
+                        }
+                        else
+                        {
+                            Log::Print(
+                                "Skipped invalid source '" + entry.path().filename().string() + "' in directory '" 
+                                + path(value).filename().string() + "' because it had an unsupported extension.",
+                                "KMAKE_CORE",
+                                LogType::LOG_WARNING);
                         }
                     }
                 }
-                else globalData.targetProfile.sources.push_back(path(value));
+                else
+                {
+                    if (is_valid_source(path(value).extension().string()))
+                    {
+                        globalData.targetProfile.sources.push_back(path(value));
+                    }
+                    else
+                    {
+                        Log::Print(
+                            "Skipped invalid source '" + path(value).filename().string() + "' because it had an unsupported extension.",
+                            "KMAKE_CORE",
+                            LogType::LOG_WARNING);
+                    }
+                }
             }
         }
         if (fieldBlock.fieldName == field_headers)

@@ -3,6 +3,7 @@
 #global
 binarytype: "static"
 compiler: "zig"
+standard: "zig"
 sources: "src/lib"
 customflags: "export-vscode-sln"
 
