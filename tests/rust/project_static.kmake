@@ -4,10 +4,9 @@
 compiler: "rust"
 standard: "rust24"
 sources: "src/lib"
-customflags: "export-vscode-sln"
 
 #profile test-sta-release
 binaryname: "test_sta"
 binarytype: "static"
 buildtype: "release"
-buildpath: "build/sta-release"
+buildpath: "../build/rs-sta-release"

@@ -223,6 +223,14 @@ void PreCheck(GlobalData& globalData)
 			"LANGUAGE_ZIG",
 			"Custom flag 'python-one-file' is not supported in Zig!");
 	}
+	
+    if (globalData.targetProfile.binaryType == BinaryType::OBJECT
+        && !globalData.targetProfile.links.empty())
+    {
+        KalaMakeCore::ForceClose(
+			"LANGUAGE_ZIG",
+			"Links are not allowed for object output!");
+    }
 
     //
 	// FILTER OUT BAD SOURCE FILES 
@@ -274,7 +282,10 @@ void PreCheck(GlobalData& globalData)
 				return true;
 			}
 
-			return target.extension() != ".zig";
+			return
+				target.extension() != ".zig"
+				&& target.extension() != ".o"
+				&& target.extension() != ".obj";
 		};
 
 	bool foundInvalid{};
@@ -359,6 +370,15 @@ void PreCheck(GlobalData& globalData)
 
 			foundInvalid = true;
 			continue;
+		}
+		
+		if (globalData.targetProfile.binaryType == BinaryType::OBJECT
+			&& (target.extension() == ".obj"
+			|| target.extension() == ".o"))
+		{
+			KalaMakeCore::ForceClose(
+				"LANGUAGE_ZIG",
+				"Cannot add object files to object binary!");
 		}
 
 		finalSources.push_back(target);

@@ -5,9 +5,8 @@ binarytype: "shared"
 compiler: "zig"
 standard: "zig"
 sources: "src/lib"
-customflags: "export-vscode-sln"
 
 #profile test-sha-release
 binaryname: "test_sha"
 buildtype: "release"
-buildpath: "build/sha-release"
+buildpath: "../build/zig-sha-release"

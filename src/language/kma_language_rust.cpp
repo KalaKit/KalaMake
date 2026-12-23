@@ -67,6 +67,7 @@ static const path linux_gnu_std_dir = path("lib") / "rustlib" / "x86_64-unknown-
 static const path linux_musl_std_dir = path("lib") / "rustlib" / "x86_64-unknown-linux-musl" / "lib";
 
 static path mainRust{};
+static vector<path> objFiles{};
 
 static void PreCheck(GlobalData& globalData);
 
@@ -250,6 +251,14 @@ void PreCheck(GlobalData& globalData)
 			"LANGUAGE_RUST",
 			"Custom flag 'python-one-file' is not supported in Rust!");
 	}
+	
+    if (globalData.targetProfile.binaryType == BinaryType::OBJECT
+        && !globalData.targetProfile.links.empty())
+    {
+        KalaMakeCore::ForceClose(
+			"LANGUAGE_RUST",
+			"Links are not allowed for object output!");
+    }
 
     //
 	// FILTER OUT BAD SOURCE FILES 
@@ -257,8 +266,9 @@ void PreCheck(GlobalData& globalData)
 
 	for (const auto& p : globalData.targetProfile.sources)
 	{
-		if ((p.stem() == "main"
-			|| p.stem() == "lib"))
+		if (p.extension() == ".rs"
+			&& ((p.stem() == "main"
+			|| p.stem() == "lib")))
 		{
 			if (!mainRust.empty())
 			{
@@ -275,6 +285,25 @@ void PreCheck(GlobalData& globalData)
             }
 
             mainRust = p;
+		}
+		
+		if (p.extension() == ".obj"
+			|| p.extension() == ".o")
+		{
+			if (globalData.targetProfile.binaryType == BinaryType::STATIC)
+			{
+				KalaMakeCore::ForceClose(
+					"LANGUAGE_RUST",
+					"Cannot add object files to static library!");
+			}
+			else if (globalData.targetProfile.binaryType == BinaryType::OBJECT)
+			{
+				KalaMakeCore::ForceClose(
+					"LANGUAGE_RUST",
+					"Cannot add object files to object binary!");
+			}
+			
+			objFiles.push_back(p);
 		}
 	}
 
@@ -301,7 +330,10 @@ void PreCheck(GlobalData& globalData)
 				return true;
 			}
 
-			return target.extension() != ".rs";
+			return
+				target.extension() != ".rs"
+				&& target.extension() != ".o"
+				&& target.extension() != ".obj";
 		};
 
 	bool foundInvalid{};
@@ -486,6 +518,11 @@ void Compile_Final(const GlobalData& globalData)
                 command += "bin";
                 break;
             }
+            case BinaryType::OBJECT:
+            {
+                command += "lib";
+                break;
+            }
             case BinaryType::SHARED:
             {
                 command += "dylib";
@@ -565,7 +602,10 @@ void Compile_Final(const GlobalData& globalData)
             case BuildType::RELEASE:
             {
                 finalFlags.push_back("-C opt-level=2");
-                finalFlags.push_back("-C strip=symbols");
+                if (globalData.targetProfile.binaryType != BinaryType::OBJECT)
+                {
+                    finalFlags.push_back("-C strip=symbols");
+                }
                 break;
             }
             case BuildType::DEBUG:
@@ -583,10 +623,19 @@ void Compile_Final(const GlobalData& globalData)
             case BuildType::MINSIZEREL:
             {
                 finalFlags.push_back("-C opt-level=z");
-                finalFlags.push_back("-C strip=symbols");
+                if (globalData.targetProfile.binaryType != BinaryType::OBJECT)
+                {
+                    finalFlags.push_back("-C strip=symbols");
+                }
                 break;
             } 
             default: break;
+            }
+            
+            if (globalData.targetProfile.binaryType == BinaryType::OBJECT)
+            {
+                finalFlags.push_back("-C codegen-units=1");
+                finalFlags.push_back("--emit=obj");
             }
 
             RemoveDuplicates(finalFlags);
@@ -851,6 +900,26 @@ void Compile_Final(const GlobalData& globalData)
 
                 break;
             }
+            case BinaryType::OBJECT:
+            {
+                if ((isOnLinux
+                    && globalData.targetProfile.targetType == TargetType::INVALID)
+                    || globalData.targetProfile.targetType == TargetType::LINUX_GNU
+                    || globalData.targetProfile.targetType == TargetType::LINUX_MUSL)
+                {
+                    
+                    if (!binaryName.ends_with(".o")) extension = ".o";
+                }
+                else if ((!isOnLinux
+                    && globalData.targetProfile.targetType == TargetType::INVALID)
+                    || globalData.targetProfile.targetType == TargetType::WINDOWS_MSVC
+                    || globalData.targetProfile.targetType == TargetType::WINDOWS_GNU)
+                {
+                    if (!binaryName.ends_with(".obj")) extension = ".obj";
+                }
+
+                break;
+            }
             case BinaryType::SHARED:
             {
                 command += " -C prefer-dynamic";
@@ -886,6 +955,13 @@ void Compile_Final(const GlobalData& globalData)
             //add main rust script
 
             command += " \"" + mainRust.string() + "\"";
+            
+            //add object files
+            
+            for (const path& p : objFiles)
+            {
+                command += " -C link-arg=\"" + p.string() + "\"";
+            }
 
             //compile
 

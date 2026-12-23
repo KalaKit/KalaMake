@@ -9,6 +9,7 @@
 #include <string>
 #include <filesystem>
 #include <unordered_map>
+#include <source_location>
 
 #include "core_utils.hpp"
 
@@ -21,6 +22,7 @@ namespace KalaMake::Core
 	using std::string_view;
 	using std::filesystem::path;
 	using std::unordered_map;
+	using std::source_location;
 
 	enum class StartType
 	{
@@ -124,6 +126,9 @@ namespace KalaMake::Core
 
 		//Creates a runnable executable
 		EXECUTABLE,
+		//Creates an object file,
+		//not used in Java and Python
+		OBJECT,
 		//Creates a static library,
 		//not used in Java and Python
 		STATIC,
@@ -473,8 +478,11 @@ namespace KalaMake::Core
 		KNODISCARD
 		static const unordered_map<CustomFlag,           string_view, EnumHash<CustomFlag>>&           GetCustomFlags();
 
+		//Use this when you absolutely need a hard crash at this very moment
+		KNORETURN
 		static void ForceClose(
-			string_view target,
-			string_view message);
+			string_view title,
+			string_view reason,
+			const source_location& location = source_location::current());
 	};
 }

@@ -285,6 +285,14 @@ void PreCheck(GlobalData& globalData)
 			"MSVC compiler '" + string(compilerStr) + "' is not allowed on Linux!");
 	}
 #endif
+	
+    if (globalData.targetProfile.binaryType == BinaryType::OBJECT
+        && !globalData.targetProfile.links.empty())
+    {
+        KalaMakeCore::ForceClose(
+			"LANGUAGE_C_CPP",
+			"Links are not allowed for object output!");
+    }
 
 	//
 	// FILTER OUT BAD SOURCE FILES 
@@ -329,23 +337,25 @@ void PreCheck(GlobalData& globalData)
 				return true;
 			}
 
-			string extension = target.extension().string();
+			string ext = target.extension().string();
 
 			if (isCLanguage)
 			{
-				if (target.extension() != ".c")
+				if (ext != ".c"
+					&& ext != ".o"
+					&& ext != ".obj")
 				{
 					return true;
-
-					
 				}
 			}
 			if (isCPPLanguage)
 			{
-				if (target.extension() != ".c"
-					&& target.extension() != ".cpp"
-					&& target.extension() != ".cc"
-					&& target.extension() != ".cxx")
+				if (ext != ".c"
+					&& ext != ".cpp"
+					&& ext != ".cc"
+					&& ext != ".cxx"
+					&& ext != ".o"
+					&& ext != ".obj")
 				{
 					return true;
 				}
@@ -437,6 +447,15 @@ void PreCheck(GlobalData& globalData)
 			foundInvalid = true;
 			continue;
 		}
+		
+		if (globalData.targetProfile.binaryType == BinaryType::OBJECT
+			&& (target.extension() == ".obj"
+			|| target.extension() == ".o"))
+		{
+			KalaMakeCore::ForceClose(
+				"LANGUAGE_C_CPP",
+				"Cannot add object files to object binary!");
+		}
 
 		finalSources.push_back(target);
 	}
@@ -519,8 +538,14 @@ void Compile_Final(const GlobalData& globalData)
 	//
 	// COMPILE
 	//
+	
+	vector<size_t> objIndices{};
 
-	auto compile = [&isMSVC, &frontArg, &globalData]() -> vector<path>
+	auto compile = [
+		&isMSVC,
+		&frontArg,
+		&globalData,
+		&objIndices]() -> vector<path>
 		{
 			string command{};
 
@@ -1008,13 +1033,28 @@ void Compile_Final(const GlobalData& globalData)
 				};
 
 			generate();
+			
+			vector<size_t> sourceIndices{};
+			
+			for (size_t i = 0; i < globalData.targetProfile.sources.size(); ++i)
+			{
+				const path& source = globalData.targetProfile.sources[i];
+				string ext = source.extension().string();
+				
+				if (ext != ".o"
+					&& ext != ".obj")
+				{
+					sourceIndices.push_back(i);
+				}
+				else objIndices.push_back(i);
+			}
 
-			if (globalData.targetProfile.sources.size() == 1) compile(0);
+			if (sourceIndices.size() == 1) compile(sourceIndices[0]);
 			else
 			{
 				u16 max_jobs = min(
 					scast<size_t>(globalData.targetProfile.jobs), 
-					globalData.targetProfile.sources.size());
+					sourceIndices.size());
 
 				atomic<int> next{};
 				vector<thread> workers{};
@@ -1023,16 +1063,16 @@ void Compile_Final(const GlobalData& globalData)
 				{
 					workers.emplace_back([
 						&next, 
-						&globalData,
+						&sourceIndices,
 						compile] 
 						{
 							while (true)
 							{
 								int idx = next++;
 
-								if (scast<size_t>(idx) >= globalData.targetProfile.sources.size()) break;
+								if (scast<size_t>(idx) >= sourceIndices.size()) break;
 
-								compile(idx);
+								compile(sourceIndices[idx]);
 							}
 						});
 				}
@@ -1447,6 +1487,13 @@ void Compile_Final(const GlobalData& globalData)
 	//
 
 	vector<path> objFiles = compile();
+	
+	//add manually added object files to final list
+	for (const size_t idx : objIndices)
+	{
+		objFiles.push_back(globalData.targetProfile.sources[idx]);
+	}
+	
 	link(objFiles);
 
 	//

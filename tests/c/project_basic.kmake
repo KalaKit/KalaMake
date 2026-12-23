@@ -8,28 +8,28 @@ compiler: "clang"
 standard: "c11"
 sources: "src/exe"
 headers: "include"
-customflags: "export-vscode-sln", "export-compile-commands"
+customflags: "export-compile-commands"
 
 #profile c89
 standard: "c89"
-buildpath: "build/exe-basic-89"
+buildpath: "../build/c-exe-basic-89"
 
 #profile c23
 standard: "c23"
-buildpath: "build/exe-basic-23"
+buildpath: "../build/c-exe-basic-23"
 
 #profile linux-gnu
-buildpath: "build/exe-basic-linux-gnu"
+buildpath: "../build/c-exe-basic-linux-gnu"
 targettype: "linux-gnu"
 
 #profile linux-musl
-buildpath: "build/exe-basic-linux-musl"
+buildpath: "../build/c-exe-basic-linux-musl"
 targettype: "linux-musl"
 
 #profile windows-gnu
-buildpath: "build/exe-basic-windows-gnu"
+buildpath: "../build/c-exe-basic-windows-gnu"
 targettype: "windows-gnu"
 
 #profile windows-msvc
-buildpath: "build/exe-basic-windows-msvc"
+buildpath: "../build/c-exe-basic-windows-msvc"
 targettype: "windows-msvc"

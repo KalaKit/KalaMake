@@ -100,6 +100,7 @@ constexpr string_view field_pre_build_action  = "prebuildaction";
 constexpr string_view field_post_build_action = "postbuildaction";
 
 constexpr string_view binary_type_executable = "executable";
+constexpr string_view binary_type_object     = "object";
 constexpr string_view binary_type_static     = "static";
 constexpr string_view binary_type_shared     = "shared";
 
@@ -235,6 +236,7 @@ static const unordered_map<FieldType, string_view, EnumHash<FieldType>> fieldTyp
 static const unordered_map<BinaryType, string_view, EnumHash<BinaryType>> binaryTypes =
 {
     { BinaryType::EXECUTABLE, binary_type_executable },
+    { BinaryType::OBJECT,     binary_type_object },
     { BinaryType::STATIC,     binary_type_static },
     { BinaryType::SHARED,     binary_type_shared }
 };
@@ -475,6 +477,7 @@ namespace KalaMake::Core
         }
 
         CompilerType c = globalData.targetProfile.compiler;
+        StandardType s = globalData.targetProfile.standard;
         switch (c)
         {
         default:
@@ -486,8 +489,12 @@ namespace KalaMake::Core
         case CompilerType::GCC:
         case CompilerType::GPP:
         {
-            if (c == CompilerType::ZIG) LanguageCore::Compile_Zig(globalData);
-            else                        LanguageCore::Compile_C_CPP(globalData);
+            if (s == StandardType::ZIG
+                && c == CompilerType::ZIG)
+            {
+                LanguageCore::Compile_Zig(globalData);
+            }
+            else LanguageCore::Compile_C_CPP(globalData);
 
             if (isInHeadlessMode) exit(0);
             return;
@@ -530,18 +537,26 @@ namespace KalaMake::Core
 	const unordered_map<CustomFlag,           string_view, EnumHash<CustomFlag>>&           KalaMakeCore::GetCustomFlags()           { return customFlags; }
 
     void KalaMakeCore::ForceClose(
-		string_view target,
-		string_view reason)
+		string_view title,
+		string_view reason,
+		const source_location& location)
 	{
 		Log::Print(
 			"\n================"
 			"\nFORCE CLOSE"
 			"\n================\n",
 			true);
+			
+		string message = 
+			string(reason) + "\n\n"
+			+ "File: " + location.file_name() + "\n"
+			+ "Function: " + location.function_name() + "\n"
+			+ "Line: " + to_string(location.line()) + "\n"
+			+ "Column: " + to_string(location.column());
 
 		Log::Print(
-			reason,
-			target,
+			message,
+			title,
 			LogType::LOG_ERROR,
 			2,
 			true,
@@ -1559,7 +1574,7 @@ string GetGlobalData(const vector<string>& content)
                     Log::Print(
                         "Set jobs count to '" + to_string(scast<u16>(stoul(expanded))) + "' because it was not assigned.",
                         "KMAKE_CORE",
-                        LogType::LOG_INFO);   
+                        LogType::LOG_INFO);
                 }
                 
                 if (!autoAssignedJobs
@@ -1576,8 +1591,8 @@ string GetGlobalData(const vector<string>& content)
             if (fieldBlock.fieldName == field_build_type)
             {
                 string _ = StringToEnum(
-                    expanded, 
-                    buildTypes, 
+                    expanded,
+                    buildTypes,
                     globalData.targetProfile.buildType);
             }
             if (fieldBlock.fieldName == field_build_path)

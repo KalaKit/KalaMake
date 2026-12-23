@@ -7,19 +7,19 @@ buildtype: "release"
 compiler: "zig"
 standard: "zig"
 sources: "src/basic"
-customflags: "export-vscode-sln"
-
-#profile current
-buildpath: "build/exe-basic-current"
 
 #profile linux-gnu
-buildpath: "build/exe-basic-linux-gnu"
+buildpath: "../build/zig-exe-basic-linux-gnu"
 targettype: "linux-gnu"
 
 #profile linux-musl
-buildpath: "build/exe-basic-linux-musl"
+buildpath: "../build/zig-exe-basic-linux-musl"
 targettype: "linux-musl"
 
 #profile windows-gnu
-buildpath: "build/exe-basic-windows-gnu"
+buildpath: "../build/zig-exe-basic-windows-gnu"
 targettype: "windows-gnu"
+
+#profile windows-msvc
+buildpath: "../build/zig-exe-basic-windows-msvc"
+targettype: "windows-msvc"

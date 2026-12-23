@@ -2,18 +2,17 @@
 
 #references
 name-shared: "test_sha"
-dir-win-shared: "build\sha-"
-dir-lin-shared: "build/sha-"
+dir-win-shared: "..\build\rs-sha-"
+dir-lin-shared: "../build/rs-sha-"
 name-static: "test_sta"
-dir-win-static: "build\sta-"
-dir-lin-static: "build/sta-"
+dir-win-static: "..\build\rs-sta-"
+dir-lin-static: "../build/rs-sta-"
 
 #global
 binaryname: "test_exe"
 binarytype: "executable"
 compiler: "rust"
 standard: "rust24"
-customflags: "export-vscode-sln"
 
 //---------------------------
 // EXECUTABLE WITH SHARED LIB
@@ -21,14 +20,14 @@ customflags: "export-vscode-sln"
 
 #profile test-exe-sha-release
 buildtype: "release"
-buildpath: "build/exe-sha-release"
+buildpath: "../build/rs-exe-sha-release"
 sources: "src/exe/shared"
 
 //links: "${dir-win-shared}release/${name-shared}.dll" //WINDOWS
 links: "${dir-lin-shared}release/lib${name-shared}.so" //LINUX
 
-//postbuildaction: "copy /Y ${dir-win-shared}release\${name-shared}.dll build\exe-sha-release\${name-shared}.dll" //WINDOWS
-postbuildaction: "cp -f ${dir-lin-shared}release/lib${name-shared}.so build/exe-sha-release/lib${name-shared}.so" //LINUX
+//postbuildaction: "copy /Y ${dir-win-shared}release\${name-shared}.dll ..\build\exe-sha-release\${name-shared}.dll" //WINDOWS
+postbuildaction: "cp -f ${dir-lin-shared}release/lib${name-shared}.so ../build/rs-exe-sha-release/lib${name-shared}.so" //LINUX
 
 //---------------------------
 // EXECUTABLE WITH STATIC LIB
@@ -36,7 +35,7 @@ postbuildaction: "cp -f ${dir-lin-shared}release/lib${name-shared}.so build/exe-
 
 #profile test-exe-sta-release
 buildtype: "release"
-buildpath: "build/exe-sta-release"
+buildpath: "../build/rs-exe-sta-release"
 sources: "src/exe/static"
 
 //links: "${dir-win-static}release\lib${name-static}.rlib" //WINDOWS

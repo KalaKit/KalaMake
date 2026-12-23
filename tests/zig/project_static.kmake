@@ -5,9 +5,8 @@ binarytype: "static"
 compiler: "zig"
 standard: "zig"
 sources: "src/lib"
-customflags: "export-vscode-sln"
 
 #profile test-sta-release
 binaryname: "test_sta"
 buildtype: "release"
-buildpath: "build/sta-release"
+buildpath: "../build/zig-sta-release"

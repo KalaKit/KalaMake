@@ -6,12 +6,12 @@ binarytype: "executable"
 buildtype: "release"
 sources: "src"
 compiler: "java"
-customflags: "package-jar", "export-vscode-sln", "export-java-sln"
+customflags: "package-jar", "export-java-sln"
 
 #profile j8
 standard: "java8"
-buildpath: "build/j8"
+buildpath: "../build/j8"
 
 #profile j27
 standard: "java27"
-buildpath: "build/j27"
+buildpath: "../build/j27"

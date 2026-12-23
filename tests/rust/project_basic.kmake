@@ -6,27 +6,26 @@ binarytype: "executable"
 buildtype: "release"
 compiler: "rust"
 sources: "src/basic"
-customflags: "export-vscode-sln"
 
 #profile 2015
 standard: "rust15"
-buildpath: "build/exe-basic-2015"
+buildpath: "../build/rs-exe-basic-2015"
 
 #profile 2024
 standard: "rust24"
-buildpath: "build/exe-basic-2024"
+buildpath: "../build/rs-exe-basic-2024"
 
 #profile linux-gnu
 standard: "rust24"
-buildpath: "build/exe-basic-linux-gnu"
+buildpath: "../build/rs-exe-basic-linux-gnu"
 targettype: "linux-gnu"
 
 #profile linux-musl
 standard: "rust24"
-buildpath: "build/exe-basic-linux-musl"
+buildpath: "../build/rs-exe-basic-linux-musl"
 targettype: "linux-musl"
 
 #profile windows-gnu
 standard: "rust24"
-buildpath: "build/exe-basic-windows-gnu"
+buildpath: "../build/rs-exe-basic-windows-gnu"
 targettype: "windows-gnu"

@@ -7,11 +7,10 @@ buildtype: "release"
 compiler: "python"
 standard: "py"
 sources: "src"
-customflags: "export-vscode-sln"
 
 #profile py-one-file
-buildpath: "build/py_one_file"
+buildpath: "../build/py-one-file"
 customflags: "python-one-file"
 
 #profile py-folder
-buildpath: "build/py_folder"
+buildpath: "../build/py-folder"
