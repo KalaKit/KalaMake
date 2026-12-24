@@ -5,22 +5,32 @@
 
 #include <chrono>
 #include <thread>
+#include <fstream>
+#include <filesystem>
+#include <iomanip>
 
 #include "kc_core.hpp"
 
 #include "core/kma_core.hpp"
+
+#include "count/kma_count.hpp"
 
 using KalaCLI::KalaCLICore;
 using KalaCLI::COMMAND_PREFIX;
 
 using KalaMake::Core::KalaMakeCore;
 using KalaMake::Core::StartType;
+using KalaMake::Count::CountCore;
 
 using std::string;
 using std::string_view;
 using std::vector;
 using std::chrono::milliseconds;
 using std::this_thread::sleep_for;
+using std::ifstream;
+
+namespace fs = std::filesystem;
+
 
 static constexpr string_view KALAMAKE_VERSION = "2.1.0";
 
@@ -63,6 +73,110 @@ static void Command_Compile(const vector<string>& params)
     KalaMakeCore::OpenFile(StartType::COMPILE, params);
 }
 
+static void Command_Count(const vector<string>& params)
+{
+    if (params.size() < 1)
+    {
+        KalaCLICore::AppendToPage("ERROR: Not enough arguments! You must pass a path to a file/folder.");
+
+        return;
+    }
+
+    vector<CountCore::FileCount> counts;
+    int totalFileCount = 0;
+    int totalBlankCount = 0;
+    int totalCommentCount = 0;
+    int totalLineCount = 0;
+    int totalCodeCount = 0;
+
+    int initialPadding = 20;
+    int padding = 10;
+
+    for (const string& ref : params)
+    {
+        if (!ref.starts_with('"') || !ref.ends_with('"'))
+        {
+             KalaCLICore::AppendToPage("ERROR: Paths must be encapsulated with a \"");
+
+             return;
+        }
+
+        string sanitizedPath = ref.substr(1, ref.size() -2);
+        if (!fs::exists(sanitizedPath))
+        {
+            KalaCLICore::AppendToPage("ERROR: Path does not exist: " + sanitizedPath);
+
+            return;
+        }
+
+        if (std::filesystem::is_regular_file(sanitizedPath))
+        {
+            CountCore::CountFile(sanitizedPath, counts);
+        }
+        else if (std::filesystem::is_directory(sanitizedPath))
+        {
+            for (const fs::directory_entry& dir_entry : fs::recursive_directory_iterator(sanitizedPath, fs::directory_options::skip_permission_denied))
+            {
+                if (dir_entry.is_regular_file())
+                {
+                    CountCore::CountFile(dir_entry.path(), counts);
+                }
+            }
+        }
+    }
+
+    string decoration;
+
+    for (int i = 0; i < 75; i++)
+    {
+        decoration += "=";
+    }
+    KalaCLICore::AppendToPage(decoration);
+
+    // Headings
+    std::stringstream headers;
+    headers << std::left << std::setw(initialPadding) << "Language"
+        << std::setw(padding) << "Files"
+        << std::setw(padding) << "Lines"
+        << std::setw(padding) << "Blanks"
+        << std::setw(padding) << "Comments"
+        << std::setw(padding) << "Code";
+
+    KalaCLICore::AppendToPage(headers.str());
+
+    // Languages
+    std::stringstream languages;
+    for (auto i : counts)
+    {
+        languages.str("");
+        languages.clear();
+
+        languages << std::left << std::setw(initialPadding) << i.language << std::setw(padding)
+        << i.files << std::setw(padding) << i.lines << std::setw(padding) << i.blanks << std::setw(padding) << i.comments << std::setw(padding) << i.code;
+
+        totalFileCount      += i.files;
+        totalLineCount      += i.lines;
+        totalBlankCount     += i.blanks;
+        totalCommentCount   += i.comments;
+        totalCodeCount      += i.code;
+
+        KalaCLICore::AppendToPage(languages.str());
+    }
+
+    KalaCLICore::AppendToPage(decoration);
+
+    std::stringstream total;
+    total << std::left
+      << std::setw(initialPadding) << "Total"
+      << std::setw(padding) << totalFileCount
+      << std::setw(padding) << totalLineCount
+      << std::setw(padding) << totalBlankCount
+      << std::setw(padding) << totalCommentCount
+      << std::setw(padding) << totalCodeCount;
+    KalaCLICore::AppendToPage(total.str());
+    KalaCLICore::AppendToPage(decoration);
+}
+
 int main(int argc, char* argv[])
 {
     //all commands require -- prefix
@@ -100,6 +214,16 @@ int main(int argc, char* argv[])
 				"second parameter must be valid path to a .kmake file, "
 				"third parameter must be a valid profile in the .kmake file.",
             .targetFunction = [](const vector<string>& params) { Command_Compile(params); }
+        });
+
+    KalaCLICore::AddCommand(
+        {
+            .allowInHeadlessMode = true,
+            .primaryParam = "count",
+            .description =
+                "Counts lines of code in a given path, "
+				"all other parameters must be a valid path to a file or folder.",
+            .targetFunction = [](const vector<string>& params) { Command_Count(params); }
         });
 
     if (argc > 1)
