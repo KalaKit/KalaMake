@@ -7,13 +7,13 @@ compiler: "rust"
 standard: "rust24"
 
 //takes in a single .rs file and creates a single .obj file
-#profile compile_into_obj
+#profile compile-into-obj
 binarytype: "object"
 buildpath: "../build/rs-compile-into-obj"
 sources: "src/compile-into-obj"
 
 //takes in a single .rs and .obj file and creates a single exe
-#profile compile_with_obj
+#profile compile-with-obj
 binarytype: "executable"
 buildpath: "../build/rs-compile-with-obj"
 sources:

@@ -685,7 +685,8 @@ void Compile_Final(const GlobalData& globalData)
 
 			bool generateSymbols = ContainsValue(
 				globalData.targetProfile.customFlags,
-				CustomFlag::GENERATE_SYMBOLS);
+				CustomFlag::GENERATE_SYMBOLS)
+				|| globalData.targetProfile.binaryType == BinaryType::OBJECT;
 
 			switch (globalData.targetProfile.buildType)
 			{
@@ -870,7 +871,9 @@ void Compile_Final(const GlobalData& globalData)
 
 			//compile
 
-			path buildPath = globalData.targetProfile.buildPath / objFolderName;
+			path buildPath = globalData.targetProfile.binaryType == BinaryType::OBJECT
+				? globalData.targetProfile.buildPath
+				: globalData.targetProfile.buildPath / objFolderName;
 
 			if (!exists(buildPath))
 			{
@@ -1255,6 +1258,10 @@ void Compile_Final(const GlobalData& globalData)
 					if (!binaryName.ends_with(".exe")) extension = ".exe";
 				}
 			}
+			else if (globalData.targetProfile.binaryType == BinaryType::OBJECT)
+			{
+                //empty because object files are already handled separately anyway
+			}
 			else if (globalData.targetProfile.binaryType == BinaryType::SHARED)
 			{
 				if ((!isWindows
@@ -1494,7 +1501,16 @@ void Compile_Final(const GlobalData& globalData)
 		objFiles.push_back(globalData.targetProfile.sources[idx]);
 	}
 	
-	link(objFiles);
+	if (globalData.targetProfile.binaryType != BinaryType::OBJECT) link(objFiles);
+	else
+	{
+		Log::Print(
+			"Skipping linking of output because binary type is 'object'.",
+			"LANGUAGE_C_CPP",
+			LogType::LOG_INFO,
+			0,
+			true);
+	}
 
 	//
 	// POST BUILD ACTIONS

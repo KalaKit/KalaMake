@@ -54,6 +54,8 @@ using std::ifstream;
 constexpr string_view target_type_rust_linux_gnu = "x86_64-unknown-linux-gnu";
 //rust + linux-musl
 constexpr string_view target_type_rust_linux_musl = "x86_64-unknown-linux-musl";
+//rust + windows-msvc
+constexpr string_view target_type_rust_windows_msvc = "x86_64-pc-windows-msvc";
 //rust + windows-gnu
 constexpr string_view target_type_rust_windows_gnu = "x86_64-pc-windows-gnu";
 
@@ -666,6 +668,11 @@ void Compile_Final(const GlobalData& globalData)
             {
                 command += " --target " + string(target_type_rust_linux_musl);
                 command += " -C linker=clang -C link-arg=-fuse-ld=lld";
+                break;
+            }
+            case TargetType::WINDOWS_MSVC:
+            {
+                command += " --target " + string(target_type_rust_windows_msvc);
                 break;
             }
             case TargetType::WINDOWS_GNU:

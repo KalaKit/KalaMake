@@ -11,7 +11,10 @@
 - fixed zig files reaching the c/cpp backend
 - fixed zig auto-assigning job count
 - fixed zig "'links' not supported"
+- fixed c/c++ zig compiler reaching into zig backend
 - fixed rust linking for linux-gnu and linux-musl targets by using clang with lld
+- added missing msvc target type to rust and zig
+- added support for compiling c, c++, rust and zig sources into obj and for putting obj files into source
 
 ## 2.0.3
 

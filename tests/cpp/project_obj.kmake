@@ -1,0 +1,70 @@
+#version 2.0
+
+#global
+binaryname: "test_obj"
+buildtype: "release"
+standard: "c++20"
+
+//takes in a single .cpp file and creates a single .obj file
+#profile compile-into-obj-cl
+compiler: "cl"
+binarytype: "object"
+buildpath: "../build/cpp-compile-into-obj-cl"
+sources: "src/compile-into-obj"
+#profile compile-into-obj-clang-cl
+compiler: "clang-cl"
+binarytype: "object"
+buildpath: "../build/cpp-compile-into-obj-clang-cl"
+sources: "src/compile-into-obj"
+#profile compile-into-obj-clangpp
+compiler: "clang++"
+binarytype: "object"
+buildpath: "../build/cpp-compile-into-obj-clangpp"
+sources: "src/compile-into-obj"
+#profile compile-into-obj-gpp
+compiler: "g++"
+binarytype: "object"
+buildpath: "../build/cpp-compile-into-obj-gpp"
+sources: "src/compile-into-obj"
+#profile compile-into-obj-zig
+compiler: "zig"
+binarytype: "object"
+buildpath: "../build/cpp-compile-into-obj-zig"
+sources: "src/compile-into-obj"
+
+//takes in a single .cpp and .obj file and creates a single exe
+#profile compile-with-obj-cl
+compiler: "cl"
+binarytype: "executable"
+buildpath: "../build/cpp-compile-with-obj-cl"
+sources:
+	"src/compile-with-obj",
+	"../build/cpp-compile-into-obj-cl"
+#profile compile-with-obj-clang-cl
+compiler: "clang-cl"
+binarytype: "executable"
+buildpath: "../build/cpp-compile-with-obj-clang-cl"
+sources:
+	"src/compile-with-obj",
+	"../build/cpp-compile-into-obj-clang-cl"
+#profile compile-with-obj-clangpp
+compiler: "clang++"
+binarytype: "executable"
+buildpath: "../build/cpp-compile-with-obj-clangpp"
+sources:
+	"src/compile-with-obj",
+	"../build/cpp-compile-into-obj-clangpp"
+#profile compile-with-obj-gpp
+compiler: "g++"
+binarytype: "executable"
+buildpath: "../build/cpp-compile-with-obj-gpp"
+sources:
+	"src/compile-with-obj",
+	"../build/cpp-compile-into-obj-gpp"
+#profile compile-with-obj-zig
+compiler: "zig"
+binarytype: "executable"
+buildpath: "../build/cpp-compile-with-obj-zig"
+sources:
+	"src/compile-with-obj",
+	"../build/cpp-compile-into-obj-zig"

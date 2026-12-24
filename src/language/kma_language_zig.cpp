@@ -44,10 +44,13 @@ using std::filesystem::last_write_time;
 constexpr string_view target_type_zig_linux_gnu = "x86_64-linux-gnu";
 // zig + linux-musl
 constexpr string_view target_type_zig_linux_musl = "x86_64-linux-musl";
+// zig + windows-msvc
+constexpr string_view target_type_zig_windows_msvc = "x86_64-windows-msvc";
 // zig + windows-gnu
 constexpr string_view target_type_zig_windows_gnu = "x86_64-windows-gnu";
 
 static path mainZig{};
+static vector<path> objFiles{};
 
 static void PreCheck(GlobalData& globalData);
 
@@ -238,7 +241,8 @@ void PreCheck(GlobalData& globalData)
 
 	for (const auto& p : globalData.targetProfile.sources)
 	{
-		if ((p.stem() == "main"
+		if (p.extension() == ".zig"
+			&& (p.stem() == "main"
 			|| p.stem() == "root"))
 		{
 			if (!mainZig.empty())
@@ -257,13 +261,20 @@ void PreCheck(GlobalData& globalData)
 
             mainZig = p;
 		}
+		
+		if (p.extension() == ".obj"
+			|| p.extension() == ".o")
+		{
+			objFiles.push_back(p);
+		}
 	}
 
-    if (mainZig.empty())
+    if (mainZig.empty()
+        && objFiles.empty())
     {
         KalaMakeCore::ForceClose(
             "LANGUAGE_ZIG",
-            "Did not find main Zig script! Please ensure main.zig or root.zig is added to sources.");
+            "Did not find main Zig script or any object files! Please ensure main.zig, root.zig or at least one object file is added to sources.");
     }
 
 	auto should_exclude = [](const path& target) -> bool
@@ -484,6 +495,12 @@ void Compile_Final(const GlobalData& globalData)
 
                 break;
             }
+            case BinaryType::OBJECT:
+            {
+                command += " build-obj";
+                
+                break;
+            }
             case BinaryType::SHARED:
             {
                 command += " build-lib -dynamic";
@@ -520,13 +537,19 @@ void Compile_Final(const GlobalData& globalData)
             case BuildType::RELEASE:
             {
                 finalFlags.push_back("-O ReleaseFast");
-				finalFlags.push_back("-fstrip");
+                if (globalData.targetProfile.binaryType != BinaryType::OBJECT)
+                {
+                    finalFlags.push_back("-fstrip");
+                }
 				break;
             }
             case BuildType::MINSIZEREL:
             {
                 finalFlags.push_back("-O ReleaseSmall");
-				finalFlags.push_back("-fstrip");
+                if (globalData.targetProfile.binaryType != BinaryType::OBJECT)
+                {
+                    finalFlags.push_back("-fstrip");
+                }
 				break;
             }
             case BuildType::RELDEBUG:
@@ -558,6 +581,11 @@ void Compile_Final(const GlobalData& globalData)
                 command += " -target " + string(target_type_zig_linux_musl);
                 break;
             }
+            case TargetType::WINDOWS_MSVC:
+            {
+                command += " -target " + string(target_type_zig_windows_msvc);
+                break;
+            }
             case TargetType::WINDOWS_GNU:
             {
                 command += " -target " + string(target_type_zig_windows_gnu);
@@ -568,7 +596,14 @@ void Compile_Final(const GlobalData& globalData)
 
             //set main source
 
-            command += " \"" + mainZig.string() + "\"";
+            if (!mainZig.empty()) command += " \"" + mainZig.string() + "\"";
+            
+            //set object files
+            
+            for (const path& p : objFiles)
+            {
+                command += " \"" + p.string() + "\"";
+            }
 
             //set links
 
@@ -617,6 +652,24 @@ void Compile_Final(const GlobalData& globalData)
 				{
 					if (!binaryName.ends_with(".exe")) extension = ".exe";
 				}
+			}
+			else if (globalData.targetProfile.binaryType == BinaryType::OBJECT)
+			{
+                if ((isOnLinux
+                    && globalData.targetProfile.targetType == TargetType::INVALID)
+                    || globalData.targetProfile.targetType == TargetType::LINUX_GNU
+                    || globalData.targetProfile.targetType == TargetType::LINUX_MUSL)
+                {
+                    
+                    if (!binaryName.ends_with(".o")) extension = ".o";
+                }
+                else if ((!isOnLinux
+                    && globalData.targetProfile.targetType == TargetType::INVALID)
+                    || globalData.targetProfile.targetType == TargetType::WINDOWS_MSVC
+                    || globalData.targetProfile.targetType == TargetType::WINDOWS_GNU)
+                {
+                    if (!binaryName.ends_with(".obj")) extension = ".obj";
+                }
 			}
 			else if (globalData.targetProfile.binaryType == BinaryType::SHARED)
 			{
