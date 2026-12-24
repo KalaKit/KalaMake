@@ -68,13 +68,10 @@ using std::thread;
 using std::mutex;
 using std::ostringstream;
 
-using u16 = uint16_t;
-
-static bool isWindows = 
-#ifdef _WIN32
-    true;
+#if defined(KWIN_ANY)
+static bool isWindows = true;
 #else
-    false;
+static bool isWindows = false;
 #endif
 
 constexpr string_view objFolderName = "obj";
@@ -188,7 +185,7 @@ void PreCheck(GlobalData& globalData)
     }
 	if (globalData.targetProfile.targetType == TargetType::INVALID)
 	{
-#ifdef _WIN32
+#if defined(KWIN_ANY)
 		globalData.targetProfile.targetType = TargetType::WINDOWS_MSVC;
 #else
 		globalData.targetProfile.targetType = TargetType::LINUX_GNU;
@@ -248,7 +245,7 @@ void PreCheck(GlobalData& globalData)
 		KalaMakeCore::GetTargetTypes(),
 		targetTypeStr);
 
-#ifdef _WIN32
+#if defined(KWIN_ANY)
 	auto has_env = [](string_view env) -> bool
 		{
 			char* envName{};
@@ -643,7 +640,7 @@ void Compile_Final(const GlobalData& globalData)
 
 			vector<string> finalFlags = globalData.targetProfile.compileFlags;
 
-#ifdef _WIN32
+#if defined(KWIN_ANY)
 			string runtimeFlag{};
 
 			if (isMSVC)
@@ -700,7 +697,7 @@ void Compile_Final(const GlobalData& globalData)
 				else
 				{
 					finalFlags.push_back("g"); //full symbols for GCC, CLang and Zig
-#ifdef _WIN32
+#if defined(KWIN_ANY)
 					finalFlags.push_back("gcodeview"); //generate Microsoft format debug data
 #endif
 					finalFlags.push_back("fno-omit-frame-pointer"); //allows to trace the exact function and script line that caused an error
@@ -719,7 +716,7 @@ void Compile_Final(const GlobalData& globalData)
 				else
 				{
 					finalFlags.push_back("g"); //full symbols for GCC, CLang and Zig
-#ifdef _WIN32
+#if defined(KWIN_ANY)
 					finalFlags.push_back("gcodeview"); //generate Microsoft format debug data
 #endif
 					finalFlags.push_back("fno-omit-frame-pointer"); //allows to trace the exact function and script line that caused an error
@@ -740,7 +737,7 @@ void Compile_Final(const GlobalData& globalData)
 					if (generateSymbols)
 					{
 						finalFlags.push_back("g"); //full symbols for GCC, CLang and Zig
-#ifdef _WIN32
+#if defined(KWIN_ANY)
 						finalFlags.push_back("gcodeview"); //generate Microsoft format debug data
 #endif
 						finalFlags.push_back("fno-omit-frame-pointer"); //allows to trace the exact function and script line that caused an error
@@ -762,7 +759,7 @@ void Compile_Final(const GlobalData& globalData)
 					if (generateSymbols)
 					{
 						finalFlags.push_back("g"); //full symbols for GCC, CLang and Zig
-#ifdef _WIN32
+#if defined(KWIN_ANY)
 						finalFlags.push_back("gcodeview"); //generate Microsoft format debug data
 #endif
 						finalFlags.push_back("fno-omit-frame-pointer"); //allows to trace the exact function and script line that caused an error
@@ -1163,7 +1160,7 @@ void Compile_Final(const GlobalData& globalData)
 			}
 			else
 			{
-#ifdef _WIN32
+#if defined(KWIN_ANY)
 				if (globalData.targetProfile.targetType != TargetType::WINDOWS_MSVC)
 				{
 					compiler = "ar rcs";
@@ -1372,7 +1369,7 @@ void Compile_Final(const GlobalData& globalData)
 				}
 			}
 
-#ifdef _WIN32
+#if defined(KWIN_ANY)
 			if (globalData.targetProfile.binaryType == BinaryType::EXECUTABLE
 				&& ContainsValue(globalData.targetProfile.customFlags, CustomFlag::NO_CONSOLE))
 			{

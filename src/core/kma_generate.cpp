@@ -29,11 +29,10 @@ using std::ostringstream;
 using std::filesystem::current_path;
 using std::filesystem::exists;
 
-static bool isWindows = 
-#ifdef _WIN32
-    true;
+#if defined(KWIN_ANY)
+static bool isWindows = true;
 #else
-    false;
+static bool isWindows = false;
 #endif
 
 namespace KalaMake::Core
@@ -522,7 +521,7 @@ namespace KalaMake::Core
                 || launch.type == "cppdbg")
             {
                 newProfileLines.push_back("            \"stopAtEntry\": false,");
-#ifdef _WIN32
+#if defined(KWIN_ANY)
                 newProfileLines.push_back("            \"console\": \"integratedTerminal\"");
 #else
                 newProfileLines.push_back("            \"MIMode\": \"gdb\",");

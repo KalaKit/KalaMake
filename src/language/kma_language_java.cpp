@@ -805,7 +805,7 @@ void Compile_Final(const GlobalData& globalData)
 				/ globalData.targetProfile.binaryName;
 
 			path buildPath = 
-#ifdef _WIN32
+#if defined(KWIN_ANY)
 				globalData.targetProfile.buildPath 
 				/ globalData.targetProfile.binaryName
 				/ (globalData.targetProfile.binaryName + ".exe");

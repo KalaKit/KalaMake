@@ -130,7 +130,7 @@ namespace KalaHeaders::KalaFile
 		time_t tt = system_clock::to_time_t(sctp);
 		tm local{};
 
-#ifdef _WIN32
+#if defined(KWIN_ANY)
 		localtime_s(&local, &tt);
 #else
 		localtime_r(&tt, &local);

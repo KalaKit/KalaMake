@@ -445,7 +445,7 @@ void Compile_Final(const GlobalData& globalData)
         {
             string command = "pyinstaller --version";
 
-#ifdef _WIN32
+#if defined(KWIN_ANY)
             command += " > NUL 2>&1";
 #else
             command += " > /dev/null 2>&1";

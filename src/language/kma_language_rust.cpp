@@ -50,6 +50,12 @@ using std::filesystem::is_directory;
 using std::filesystem::directory_iterator;
 using std::ifstream;
 
+#if defined(KWIN_ANY)
+static bool isWindows = true;
+#else
+static bool isWindows = false;
+#endif
+
 //rust + linux-gnu
 constexpr string_view target_type_rust_linux_gnu = "x86_64-unknown-linux-gnu";
 //rust + linux-musl
@@ -120,7 +126,7 @@ namespace KalaMake::Language
 
 void PreCheck(GlobalData& globalData)
 {
-#ifdef _WIN32
+#if defined(KWIN_ANY)
     if (globalData.targetProfile.targetType == TargetType::LINUX_GNU)
     {
         KalaMakeCore::ForceClose(
@@ -730,7 +736,7 @@ void Compile_Final(const GlobalData& globalData)
                 {
                     string origin{};
 
-#ifdef _WIN32
+#if defined(KWIN_ANY)
                     FILE* pipe = _popen("rustc --print sysroot", "r");
 #else
                     FILE* pipe = popen("rustc --print sysroot", "r");
@@ -739,7 +745,7 @@ void Compile_Final(const GlobalData& globalData)
                     {
                         char buffer[256]{};
                         while (fgets(buffer, sizeof(buffer), pipe)) origin += buffer;
-#ifdef _WIN32
+#if defined(KWIN_ANY)
                         _pclose(pipe);
 #else
                         pclose(pipe);
@@ -776,7 +782,7 @@ void Compile_Final(const GlobalData& globalData)
                     {
                     case TargetType::INVALID:
                     {
-#ifdef _WIN32
+#if defined(KWIN_ANY)
                         originDir = originDir / win_msvc_std_dir;
 #else
                         originDir = originDir / linux_gnu_std_dir;
@@ -809,7 +815,7 @@ void Compile_Final(const GlobalData& globalData)
                     }
 
                     bool isWindows = 
-#ifdef _WIN32
+#if defined(KWIN_ANY)
                         true;
 #else
                         false;
@@ -874,11 +880,6 @@ void Compile_Final(const GlobalData& globalData)
             path buildPath = globalData.targetProfile.buildPath;
             string binaryName = globalData.targetProfile.binaryName;
 
-			bool isOnLinux{};
-#ifdef __linux__
-			isOnLinux = true;
-#endif
-
             string extension{};
             switch (globalData.targetProfile.binaryType)
             {
@@ -886,13 +887,13 @@ void Compile_Final(const GlobalData& globalData)
             {
                 if (has_shared_lib())
                 {
-                    if (isOnLinux) command += " -C link-arg=-Wl,-rpath,\\$ORIGIN";
+                    if (!isWindows) command += " -C link-arg=-Wl,-rpath,\\$ORIGIN";
                     command += " -C prefer-dynamic";
 
                     copy_std_dll(buildPath);
                 }
 
-                if ((isOnLinux
+                if ((!isWindows
                     && globalData.targetProfile.targetType == TargetType::INVALID)
                     || globalData.targetProfile.targetType == TargetType::LINUX_GNU
                     || globalData.targetProfile.targetType == TargetType::LINUX_MUSL)
@@ -909,7 +910,7 @@ void Compile_Final(const GlobalData& globalData)
             }
             case BinaryType::OBJECT:
             {
-                if ((isOnLinux
+                if ((!isWindows
                     && globalData.targetProfile.targetType == TargetType::INVALID)
                     || globalData.targetProfile.targetType == TargetType::LINUX_GNU
                     || globalData.targetProfile.targetType == TargetType::LINUX_MUSL)
@@ -917,7 +918,7 @@ void Compile_Final(const GlobalData& globalData)
                     
                     if (!binaryName.ends_with(".o")) extension = ".o";
                 }
-                else if ((!isOnLinux
+                else if ((isWindows
                     && globalData.targetProfile.targetType == TargetType::INVALID)
                     || globalData.targetProfile.targetType == TargetType::WINDOWS_MSVC
                     || globalData.targetProfile.targetType == TargetType::WINDOWS_GNU)
@@ -931,7 +932,7 @@ void Compile_Final(const GlobalData& globalData)
             {
                 command += " -C prefer-dynamic";
 
-				if ((isOnLinux
+				if ((!isWindows
 					&& globalData.targetProfile.targetType == TargetType::INVALID)
 					|| globalData.targetProfile.targetType == TargetType::LINUX_GNU
 					|| globalData.targetProfile.targetType == TargetType::LINUX_MUSL)

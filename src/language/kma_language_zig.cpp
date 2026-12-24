@@ -488,7 +488,7 @@ void Compile_Final(const GlobalData& globalData)
             {
                 command += " build-exe";
 
-#ifdef __linux__
+#if defined(KLIN_ANY)
                 //add missing libc flag on linux
                 command += " -lc";
 #endif
@@ -505,7 +505,7 @@ void Compile_Final(const GlobalData& globalData)
             {
                 command += " build-lib -dynamic";
 
-#ifdef __linux__
+#if defined(KLIN_ANY)
                 //use the correct soname for linux
                 command += " --name " + globalData.targetProfile.binaryName;
 
@@ -631,7 +631,7 @@ void Compile_Final(const GlobalData& globalData)
 			string binaryName = globalData.targetProfile.binaryName;
 
 			bool isOnLinux{};
-#ifdef __linux__
+#if defined(KLIN_ANY)
 			isOnLinux = true;
 #endif
 
@@ -709,7 +709,7 @@ void Compile_Final(const GlobalData& globalData)
 
             command += " -femit-bin=\"" + outputPath.string() + "\"";
 
-#ifdef _WIN32
+#if defined(KWIN_ANY)
 			if (globalData.targetProfile.binaryType == BinaryType::SHARED)
 			{
 				path libOutputPath = path(buildPath / string(binaryName + ".lib"));

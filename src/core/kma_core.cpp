@@ -8,7 +8,7 @@
 #include <string>
 #include <utility>
 
-#if _WIN32
+#if defined(KWIN_ANY)
 #include <windows.h>
 #else
 #include <unistd.h>
@@ -415,7 +415,7 @@ static bool isValidating{};
 
 static u16 GetThreadCount()
 {
-#if _WIN32
+#if defined(KWIN_ANY)
 	return scast<u16>(GetActiveProcessorCount(ALL_PROCESSOR_GROUPS));
 #else
 	return scast<u16>(sysconf(_SC_NPROCESSORS_ONLN));
@@ -516,6 +516,14 @@ namespace KalaMake::Core
         case CompilerType::RUST:
         {
             LanguageCore::Compile_Rust(globalData);
+
+            if (isInHeadlessMode) exit(0);
+            return;
+        }
+        case CompilerType::NASM:
+        case CompilerType::MASM:
+        {
+            LanguageCore::Compile_Assembly(globalData);
 
             if (isInHeadlessMode) exit(0);
             return;
