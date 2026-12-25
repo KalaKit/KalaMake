@@ -1,0 +1,32 @@
+#version 2.0
+
+#references
+name-shared: "test_sha"
+dir-shared: "../build/asm-sha-release"
+name-static: "test_sta"
+dir-win-static: "..\build\asm-sta-release"
+dir-lin-static: "../build/asm-sta-release"
+
+#global
+binaryname: "test_exe"
+binarytype: "executable"
+compiler: "nasm"
+standard: "asm"
+sources: "src/exe"
+customflags: "export-compile-commands"
+
+#profile test-exe-sha-release
+buildtype: "release"
+buildpath: "../build/asm-exe-sha-release"
+
+links: "${dir-shared}cl/${name-shared}.lib"
+
+//postbuildaction: "copy /Y ${dir-shared}\${name-shared}.dll ..\build\asm-exe-sha-release\${name-shared}.dll" //WINDOWS
+postbuildaction: "cp -f ${dir-shared}/lib${name-shared}.so ../build/asm-exe-sha-release/lib${name-shared}.so" //LINUX
+
+#profile test-exe-sta-release
+buildtype: "release"
+buildpath: "build/asm-exe-sta-release"
+
+//links: "${dir-win-static}/${name-static}.lib" //WINDOWS
+links: "${dir-lin-static}/lib${name-static}.a" //LINUX

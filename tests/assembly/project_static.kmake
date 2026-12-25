@@ -1,0 +1,13 @@
+#version 2.0
+
+#global
+binaryname: "test_sta"
+binarytype: "static"
+buildtype: "release"
+compiler: "nasm"
+standard: "asm"
+sources: "src/lib"
+customflags: "export-compile-commands"
+
+#profile test-sta-release
+buildpath: "../build/asm-sta-release"

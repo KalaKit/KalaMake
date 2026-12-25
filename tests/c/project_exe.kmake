@@ -2,10 +2,10 @@
 
 #references
 name-shared: "test_sha"
-dir-win-shared: "../build\c-sha-release-"
+dir-win-shared: "..\build\c-sha-release-"
 dir-lin-shared: "../build/c-sha-release-"
 name-static: "test_sta"
-dir-win-static: "../build\c-sta-release-"
+dir-win-static: "..\build\c-sta-release-"
 dir-lin-static: "../build/c-sta-release-"
 
 #global

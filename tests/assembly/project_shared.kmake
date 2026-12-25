@@ -1,0 +1,13 @@
+#version 2.0
+
+#global
+binaryname: "test_sha"
+binarytype: "shared"
+buildtype: "release"
+compiler: "nasm"
+standard: "asm"
+sources: "src/lib"
+customflags: "export-compile-commands"
+
+#profile test-sha-release
+buildpath: "../build/asm-sha-release"

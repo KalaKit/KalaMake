@@ -1,0 +1,27 @@
+#version 2.0
+
+#global
+binaryname: "test_obj"
+buildtype: "release"
+compiler: "nasm"
+standard: "asm"
+
+//---------------------------
+// CREATE OBJECT
+//---------------------------
+
+#profile compile-into-obj
+binarytype: "object"
+buildpath: "../build/asm-compile-into-obj"
+sources: "src/compile-into-obj"
+
+//---------------------------
+// CREATE EXE WITH OBJECT
+//---------------------------
+
+#profile compile-with-obj
+binarytype: "executable"
+buildpath: "../build/asm-compile-with-obj"
+sources:
+	"src/compile-with-obj",
+	"../build/asm-compile-into-obj"

@@ -6,13 +6,19 @@ buildtype: "release"
 compiler: "zig"
 standard: "zig"
 
-//takes in a single .zig file and creates a single .obj file
+//---------------------------
+// CREATE OBJECT
+//---------------------------
+
 #profile compile_into_obj
 binarytype: "object"
 buildpath: "../build/zig-compile-into-obj"
 sources: "src/compile-into-obj"
 
-//takes in a single .zig and .obj file and creates a single exe
+//---------------------------
+// CREATE EXE WITH OBJECT
+//---------------------------
+
 #profile compile_with_obj
 binarytype: "executable"
 buildpath: "../build/zig-compile-with-obj"

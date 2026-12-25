@@ -5,34 +5,44 @@ binaryname: "test_obj"
 buildtype: "release"
 standard: "c23"
 
-//takes in a single .c file and creates a single .obj file
+//---------------------------
+// CREATE OBJECT
+//---------------------------
+
 #profile compile-into-obj-cl
 compiler: "cl"
 binarytype: "object"
 buildpath: "../build/c-compile-into-obj-cl"
 sources: "src/compile-into-obj"
+
 #profile compile-into-obj-clang-cl
 compiler: "clang-cl"
 binarytype: "object"
 buildpath: "../build/c-compile-into-obj-clang-cl"
 sources: "src/compile-into-obj"
+
 #profile compile-into-obj-clang
 compiler: "clang"
 binarytype: "object"
 buildpath: "../build/c-compile-into-obj-clang"
 sources: "src/compile-into-obj"
+
 #profile compile-into-obj-gcc
 compiler: "gcc"
 binarytype: "object"
 buildpath: "../build/c-compile-into-obj-gcc"
 sources: "src/compile-into-obj"
+
 #profile compile-into-obj-zig
 compiler: "zig"
 binarytype: "object"
 buildpath: "../build/c-compile-into-obj-zig"
 sources: "src/compile-into-obj"
 
-//takes in a single .c and .obj file and creates a single exe
+//---------------------------
+// CREATE EXE WITH OBJECT
+//---------------------------
+
 #profile compile-with-obj-cl
 compiler: "cl"
 binarytype: "executable"
@@ -40,6 +50,7 @@ buildpath: "../build/c-compile-with-obj-cl"
 sources:
 	"src/compile-with-obj",
 	"../build/c-compile-into-obj-cl"
+	
 #profile compile-with-obj-clang-cl
 compiler: "clang-cl"
 binarytype: "executable"
@@ -47,6 +58,7 @@ buildpath: "../build/c-compile-with-obj-clang-cl"
 sources:
 	"src/compile-with-obj",
 	"../build/c-compile-into-obj-clang-cl"
+	
 #profile compile-with-obj-clang
 compiler: "clang"
 binarytype: "executable"
@@ -54,6 +66,7 @@ buildpath: "../build/c-compile-with-obj-clang"
 sources:
 	"src/compile-with-obj",
 	"../build/c-compile-into-obj-clang"
+	
 #profile compile-with-obj-gcc
 compiler: "gcc"
 binarytype: "executable"
@@ -61,6 +74,7 @@ buildpath: "../build/c-compile-with-obj-gcc"
 sources:
 	"src/compile-with-obj",
 	"../build/c-compile-into-obj-gcc"
+	
 #profile compile-with-obj-zig
 compiler: "zig"
 binarytype: "executable"

@@ -1,0 +1,35 @@
+#version 2.0
+
+#global
+binaryname: "test_exe"
+binarytype: "executable"
+buildtype: "release"
+compiler: "nasm"
+standard: "asm"
+customflags: "export-compile-commands"
+
+#profile masm
+compiler: "masm"
+sources: "src/exe/main_masm.asm"
+buildpath: "../build/asm-exe-basic-masm"
+targettype: "windows-msvc"
+
+#profile linux-gnu
+sources: "src/exe/main_nasm_linux.asm"
+buildpath: "../build/asm-exe-basic-linux-gnu"
+targettype: "linux-gnu"
+
+#profile linux-musl
+sources: "src/exe/main_nasm_linux.asm"
+buildpath: "../build/asm-exe-basic-linux-musl"
+targettype: "linux-musl"
+
+#profile windows-gnu
+sources: "src/exe/main_nasm_win.asm"
+buildpath: "../build/asm-exe-basic-windows-gnu"
+targettype: "windows-gnu"
+
+#profile windows-msvc
+sources: "src/exe/main_nasm_win.asm"
+buildpath: "../build/asm-exe-basic-windows-msvc"
+targettype: "windows-msvc"
