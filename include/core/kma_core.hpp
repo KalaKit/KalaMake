@@ -185,7 +185,7 @@ namespace KalaMake::Core
 		
 		//Windows + linux
 		NASM,
-		//Windows + linux
+		//Windows
 		MASM,
 
 		//

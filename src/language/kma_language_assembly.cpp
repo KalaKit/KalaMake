@@ -541,7 +541,7 @@ void Compile_Final(const GlobalData& globalData)
 			
 			//compile
 			
-			path buildPath = globalData.targetProfile.binaryType = BinaryType::OBJECT
+			path buildPath = globalData.targetProfile.binaryType == BinaryType::OBJECT
 				? globalData.targetProfile.buildPath
 				: globalData.targetProfile.buildPath / objFolderName;
 				
