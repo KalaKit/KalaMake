@@ -310,11 +310,6 @@ void PreCheck(GlobalData& globalData)
 		|| standard == StandardType::CPP_23
 		|| standard == StandardType::CPP_26;
 
-	auto should_exclude = [](const path& target) -> bool
-		{
-			return (target.string().starts_with('!'));
-		};
-
 	auto should_remove = [
 		isCLanguage, 
 		isCPPLanguage](
@@ -363,49 +358,10 @@ void PreCheck(GlobalData& globalData)
 
 	bool foundInvalid{};
 	vector<path>& sources = globalData.targetProfile.sources;
-	vector<path> exclusions{};
 	vector<path> finalSources{};
 
 	for (const auto& target : sources)
 	{
-		if (should_exclude(target))
-		{
-			string withoutExclamation = target.string().substr(1);
-
-			auto itMatch = find(
-				sources.begin(),
-				sources.end(),
-				path((withoutExclamation)));
-
-			if (itMatch == sources.end())
-			{
-				withoutExclamation = (current_path() / withoutExclamation).string();
-
-				itMatch = find(
-					sources.begin(),
-					sources.end(),
-					path((withoutExclamation)));
-
-				if (itMatch == sources.end())
-				{
-					KalaMakeCore::ForceClose(
-						"LANGUAGE_C_CPP",
-						"Cannot ignore target '" + target.string() + "' if it hasn't already been added to sources list!");
-				}
-			}
-
-			exclusions.push_back(withoutExclamation);
-
-			Log::Print(
-				"Ignoring excluded source script path '" + (*itMatch).string() + "'.",
-				"LANGUAGE_C_CPP",
-				LogType::LOG_INFO,
-				0,
-				true);
-
-			foundInvalid = true;
-			continue;
-		}
 		if (should_remove(target))
 		{
 			Log::Print(
@@ -464,21 +420,8 @@ void PreCheck(GlobalData& globalData)
 			"No sources were remaining after cleaning source scripts list!");
 	}
 
-	if (foundInvalid) 
+	if (foundInvalid)
 	{
-		if (!exclusions.empty())
-		{
-			finalSources.erase(
-				remove_if(
-					finalSources.begin(),
-					finalSources.end(),
-					[&exclusions](const path& p)
-					{
-						return find(exclusions.begin(), exclusions.end(), p) != exclusions.end();
-					}),
-				finalSources.end());
-		}
-
 		globalData.targetProfile.sources = std::move(finalSources);
 
 		Log::Print("\n===========================================================================\n", true);
@@ -551,7 +494,10 @@ void Compile_Final(const GlobalData& globalData)
 			if (globalData.targetProfile.compilerLauncher != CompilerLauncherType::INVALID)
 			{
 				string_view compilerLauncher{};
-				string _ = EnumToString(globalData.targetProfile.compilerLauncher, KalaMakeCore::GetCompilerLauncherTypes(), compilerLauncher);
+				string _ = EnumToString(
+					globalData.targetProfile.compilerLauncher,
+					KalaMakeCore::GetCompilerLauncherTypes(),
+					compilerLauncher);
 
 				command += string(compilerLauncher) + " ";
 			}
@@ -561,7 +507,10 @@ void Compile_Final(const GlobalData& globalData)
 			string_view compiler{};
 			string targetTriple{};
 
-			string _ = EnumToString(globalData.targetProfile.compiler, KalaMakeCore::GetCompilerTypes(), compiler);
+			string _ = EnumToString(
+				globalData.targetProfile.compiler,
+				KalaMakeCore::GetCompilerTypes(),
+				compiler);
 
 			if (globalData.targetProfile.targetType == TargetType::LINUX_GNU)
 			{
@@ -621,7 +570,10 @@ void Compile_Final(const GlobalData& globalData)
 			//set standard
 
 			string_view standard{};
-			_ = EnumToString(globalData.targetProfile.standard, KalaMakeCore::GetStandardTypes(), standard);
+			_ = EnumToString(
+				globalData.targetProfile.standard,
+				KalaMakeCore::GetStandardTypes(),
+				standard);
 
             if (!standard.starts_with("c"))
             {
@@ -1087,7 +1039,10 @@ void Compile_Final(const GlobalData& globalData)
 	// LINK
 	//
 
-	auto link = [&isMSVC, &globalData, &frontArg](const vector<path>& objFiles) -> void
+	auto link = [
+		&isMSVC,
+		&globalData,
+		&frontArg](const vector<path>& objFiles) -> void
 		{
 			string sharedArg = globalData.targetProfile.binaryType == BinaryType::SHARED
 				? (isMSVC ? "/LD" : "-shared")
@@ -1101,7 +1056,10 @@ void Compile_Final(const GlobalData& globalData)
 				&& globalData.targetProfile.binaryType != BinaryType::STATIC)
 			{
 				string_view compilerLauncher{};
-				string _ = EnumToString(globalData.targetProfile.compilerLauncher, KalaMakeCore::GetCompilerLauncherTypes(), compilerLauncher);
+				string _ = EnumToString(
+					globalData.targetProfile.compilerLauncher, 
+					KalaMakeCore::GetCompilerLauncherTypes(), 
+					compilerLauncher);
 
 				command += string(compilerLauncher) + " ";
 			}
@@ -1115,7 +1073,10 @@ void Compile_Final(const GlobalData& globalData)
 				|| globalData.targetProfile.binaryType == BinaryType::SHARED)
 			{
 				string_view nonStaticCompiler{};
-				string _ = EnumToString(globalData.targetProfile.compiler, KalaMakeCore::GetCompilerTypes(), nonStaticCompiler);
+				string _ = EnumToString(
+					globalData.targetProfile.compiler,
+					KalaMakeCore::GetCompilerTypes(),
+					nonStaticCompiler);
 
 				if (globalData.targetProfile.targetType == TargetType::LINUX_GNU)
 				{
@@ -1484,7 +1445,7 @@ void Compile_Final(const GlobalData& globalData)
 					0,
 					true);
 			}
-			};
+		};
 
 	//
 	// COMPILE AND LINK
