@@ -28,8 +28,10 @@ using std::vector;
 using std::chrono::milliseconds;
 using std::this_thread::sleep_for;
 using std::ifstream;
-
-namespace fs = std::filesystem;
+using std::filesystem::exists;
+using std::filesystem::directory_entry;
+using std::filesystem::recursive_directory_iterator;
+using std::filesystem::directory_options;
 
 
 static constexpr string_view KALAMAKE_VERSION = "2.1.0";
@@ -102,7 +104,7 @@ static void Command_Count(const vector<string>& params)
         }
 
         string sanitizedPath = ref.substr(1, ref.size() -2);
-        if (!fs::exists(sanitizedPath))
+        if (!exists(sanitizedPath))
         {
             KalaCLICore::AppendToPage("ERROR: Path does not exist: " + sanitizedPath);
 
@@ -115,7 +117,7 @@ static void Command_Count(const vector<string>& params)
         }
         else if (std::filesystem::is_directory(sanitizedPath))
         {
-            for (const fs::directory_entry& dir_entry : fs::recursive_directory_iterator(sanitizedPath, fs::directory_options::skip_permission_denied))
+            for (const directory_entry& dir_entry : recursive_directory_iterator(sanitizedPath, directory_options::skip_permission_denied))
             {
                 if (dir_entry.is_regular_file())
                 {
