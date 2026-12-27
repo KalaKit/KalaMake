@@ -9,11 +9,14 @@
 #include <filesystem>
 #include <iomanip>
 
+#include "file_utils.hpp"
+
 #include "kc_core.hpp"
 
 #include "core/kma_core.hpp"
-
 #include "count/kma_count.hpp"
+
+using KalaHeaders::KalaFile::GetCleanPath;
 
 using KalaCLI::KalaCLICore;
 using KalaCLI::COMMAND_PREFIX;
@@ -28,6 +31,7 @@ using std::vector;
 using std::chrono::milliseconds;
 using std::this_thread::sleep_for;
 using std::ifstream;
+using std::filesystem::path;
 using std::filesystem::exists;
 using std::filesystem::directory_entry;
 using std::filesystem::recursive_directory_iterator;
@@ -96,28 +100,22 @@ static void Command_Count(const vector<string>& params)
 
     for (const string& ref : params)
     {
-        if (!ref.starts_with('"') || !ref.ends_with('"'))
+        path abspath = GetCleanPath(ref);
+        
+        if (!exists(abspath))
         {
-             KalaCLICore::AppendToPage("ERROR: Paths must be encapsulated with a \"");
-
-             return;
-        }
-
-        string sanitizedPath = ref.substr(1, ref.size() -2);
-        if (!exists(sanitizedPath))
-        {
-            KalaCLICore::AppendToPage("ERROR: Path does not exist: " + sanitizedPath);
+            KalaCLICore::AppendToPage("ERROR: Path '" + abspath.string() + "' does not exist!");
 
             return;
         }
 
-        if (std::filesystem::is_regular_file(sanitizedPath))
+        if (is_regular_file(abspath))
         {
-            CountCore::CountFile(sanitizedPath, counts);
+            CountCore::CountFile(abspath, counts);
         }
-        else if (std::filesystem::is_directory(sanitizedPath))
+        else if (is_directory(abspath))
         {
-            for (const directory_entry& dir_entry : recursive_directory_iterator(sanitizedPath, directory_options::skip_permission_denied))
+            for (const directory_entry& dir_entry : recursive_directory_iterator(abspath, directory_options::skip_permission_denied))
             {
                 if (dir_entry.is_regular_file())
                 {
