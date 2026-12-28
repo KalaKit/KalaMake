@@ -32,6 +32,16 @@ namespace KalaCLI
     //How far back to store typed text history
 	//after enter was pressed and text was cleared from input box
     static constexpr u32 MAX_TYPED_TEXT_HISTORY = 100;
+    
+    enum class CommandPrintType
+    {
+    	//Do not print any typed messages
+    	NONE,
+    	//Print only real typed commands
+    	COMMANDS,
+		//Print all typed messages
+    	ALL
+    };
 
     enum class PageDirection
     {
@@ -88,6 +98,9 @@ namespace KalaCLI
 		//Should new log messages be appended at the bottom of existing page content,
 		//if disabled then console only allows to draw what the current page contains
 		static void SetConsoleWritesToPageState(bool state);
+		
+		static CommandPrintType GetCommandPrintType();
+		static void SetCommandPrintType(CommandPrintType newValue);
 
 		static bool GetWrapState();
 		//Toggles page view text wrapping on and off, defaults to true
@@ -137,12 +150,12 @@ namespace KalaCLI
 		//Choose what to do when enter is pressed over a row while in page read mode,
 		//Returns highlighted VISIBLE row and text on that row,
 		//changing to empty restores original operation where it copies highlighted page view row to input field
-		static void SetHighlightedRowEnterAction(function<void(u32, string&)> action);
+		static void SetHighlightedRowEnterAction(function<void(u32, string)> action);
 
 		//Choose what to do when a prefixless command is sent to the CLI,
 		//great for things like chat CLI or server terminal,
 		//changing to empty restores original operation where it simply clears input box
-		static void SetPrefixlessInputAction(function<void(string&)> action);
+		static void SetPrefixlessInputAction(function<void(string)> action);
 
 		//Alternative to manually typing a command,
 		//commands that start with COMMAND_PREFIX are sent to CLI internal command parser,

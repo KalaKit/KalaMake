@@ -5,7 +5,7 @@ kmake="project.kmake"
 
 [references]
 dir_kh="../kalaheaders"
-dir_kc="../kalacli/build/2-0-0"
+dir_kc="../kalacli/build/2-1-0"
 ext_kh="external/kalaheaders"
 ext_kc="external/kalacli"
 

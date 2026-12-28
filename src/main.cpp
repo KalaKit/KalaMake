@@ -11,6 +11,7 @@
 #include "core/kma_core.hpp"
 
 using KalaCLI::KalaCLICore;
+using KalaCLI::CommandPrintType;
 using KalaCLI::COMMAND_PREFIX;
 
 using KalaMake::Core::KalaMakeCore;
@@ -66,7 +67,7 @@ static void Command_Compile(const vector<string>& params)
 int main(int argc, char* argv[])
 {
     //all commands require -- prefix
-    KalaCLICore::SetPrefixlessInputAction([](string& _)
+    KalaCLICore::SetPrefixlessInputAction([](string _)
         {
             KalaCLICore::AppendToPage("ERROR: You must add the '" + string(COMMAND_PREFIX) + "' prefix to commands!");
         });
@@ -117,6 +118,8 @@ int main(int argc, char* argv[])
         //always exits if a command was passed, otherwise goes into cli mode
         exit(0);
     }
+    
+    KalaCLICore::SetCommandPrintType(CommandPrintType::COMMANDS);
 
     KalaCLICore::SetConsoleWritesToPageState(true);
     KalaCLICore::SetWrapState(true);
