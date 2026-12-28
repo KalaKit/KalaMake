@@ -1,3 +1,7 @@
+# 2.1.1
+
+- fixed newlining for ascii characters while in terminal mode
+
 # 2.1.0
 
 - fixed quoted text not working the same in terminal mode as it does in headless mode
