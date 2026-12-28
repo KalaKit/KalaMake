@@ -1,6 +1,7 @@
 # 2.1.1
 
 - fixed newlining for ascii characters while in terminal mode
+- removed autowrap manipulation which caused odd issues in headless vs terminal mode with wrap states
 
 # 2.1.0
 
