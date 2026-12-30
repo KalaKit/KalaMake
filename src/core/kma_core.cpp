@@ -25,7 +25,6 @@
 
 using KalaHeaders::KalaCore::ContainsValue;
 using KalaHeaders::KalaCore::StringToEnum;
-using KalaHeaders::KalaCore::EnumHash;
 
 using KalaHeaders::KalaLog::Log;
 using KalaHeaders::KalaLog::LogType;
@@ -194,13 +193,13 @@ static constexpr u32 MAX_EXPANSION_LIMIT = 100;
 static constexpr u32 MIN_BINARY_NAME_LENGTH = 3;
 static constexpr u32 MAX_BINARY_NAME_LENGTH = 50;
 
-static const unordered_map<Version, string_view, EnumHash<Version>> versions =
+static const unordered_map<Version, string_view> versions =
 {
     { Version::V_1_0, version_1_0 },
     { Version::V_2_0, version_2_0 }
 };
 
-static const unordered_map<CategoryType, string_view, EnumHash<CategoryType>> categoryTypes =
+static const unordered_map<CategoryType, string_view> categoryTypes =
 {
     { CategoryType::VERSION,    category_version },
     { CategoryType::REFERENCES, category_references },
@@ -208,7 +207,7 @@ static const unordered_map<CategoryType, string_view, EnumHash<CategoryType>> ca
     { CategoryType::PROFILE,    category_profile }
 };
 
-static const unordered_map<FieldType, string_view, EnumHash<FieldType>> fieldTypes =
+static const unordered_map<FieldType, string_view> fieldTypes =
 {
     { FieldType::BINARY_TYPE,       field_binary_type },
     { FieldType::COMPILER_LAUNCHER, field_compiler_launcher },
@@ -233,7 +232,7 @@ static const unordered_map<FieldType, string_view, EnumHash<FieldType>> fieldTyp
     { FieldType::POST_BUILD_ACTION, field_post_build_action }
 };
 
-static const unordered_map<BinaryType, string_view, EnumHash<BinaryType>> binaryTypes =
+static const unordered_map<BinaryType, string_view> binaryTypes =
 {
     { BinaryType::EXECUTABLE, binary_type_executable },
     { BinaryType::OBJECT,     binary_type_object },
@@ -241,7 +240,7 @@ static const unordered_map<BinaryType, string_view, EnumHash<BinaryType>> binary
     { BinaryType::SHARED,     binary_type_shared }
 };
 
-static const unordered_map<CompilerLauncherType, string_view, EnumHash<CompilerLauncherType>> compilerLauncherTypes =
+static const unordered_map<CompilerLauncherType, string_view> compilerLauncherTypes =
 {
     { CompilerLauncherType::CCACHE,  compiler_launcher_ccache },
     { CompilerLauncherType::SCCACHE, compiler_launcher_sccache },
@@ -249,7 +248,7 @@ static const unordered_map<CompilerLauncherType, string_view, EnumHash<CompilerL
     { CompilerLauncherType::ICECC,   compiler_launcher_icecc }
 };
 
-static const unordered_map<CompilerType, string_view, EnumHash<CompilerType>> compilerTypes =
+static const unordered_map<CompilerType, string_view> compilerTypes =
 {
     { CompilerType::ZIG,      compiler_zig },
     { CompilerType::CLANG_CL, compiler_clang_cl },
@@ -268,7 +267,7 @@ static const unordered_map<CompilerType, string_view, EnumHash<CompilerType>> co
     { CompilerType::MASM,     compiler_masm }
 };
 
-static const unordered_map<StandardType, string_view, EnumHash<StandardType>> standardTypes =
+static const unordered_map<StandardType, string_view> standardTypes =
 {
     { StandardType::C_89, standard_c89 },
     { StandardType::C_99, standard_c99 },
@@ -313,7 +312,7 @@ static const unordered_map<StandardType, string_view, EnumHash<StandardType>> st
     { StandardType::ASSEMBLY, standard_asm }
 };
 
-static const unordered_map<TargetType, string_view, EnumHash<TargetType>> targetTypes =
+static const unordered_map<TargetType, string_view> targetTypes =
 {
     { TargetType::LINUX_GNU,    target_type_linux_gnu },
     { TargetType::LINUX_MUSL,   target_type_linux_musl },
@@ -321,7 +320,7 @@ static const unordered_map<TargetType, string_view, EnumHash<TargetType>> target
     { TargetType::WINDOWS_MSVC, target_type_windows_msvc }
 };
 
-static const unordered_map<BuildType, string_view, EnumHash<BuildType>> buildTypes =
+static const unordered_map<BuildType, string_view> buildTypes =
 {
     { BuildType::DEBUG,      build_type_debug },
     { BuildType::RELEASE,    build_type_release },
@@ -331,7 +330,7 @@ static const unordered_map<BuildType, string_view, EnumHash<BuildType>> buildTyp
 
 //Same warning types are used for both MSVC and GNU,
 //their true meanings change depending on which OS is used
-static const unordered_map<WarningLevel, string_view, EnumHash<WarningLevel>> warningLevels =
+static const unordered_map<WarningLevel, string_view> warningLevels =
 {
     { WarningLevel::TYPE_NONE,   warning_level_none },
     { WarningLevel::TYPE_BASIC,  warning_level_basic },
@@ -343,7 +342,7 @@ static const unordered_map<WarningLevel, string_view, EnumHash<WarningLevel>> wa
 
 //Same warning types are used for both MSVC and GNU,
 //their true meanings change depending on which OS is used
-static const unordered_map<CustomFlag, string_view, EnumHash<CustomFlag>> customFlags =
+static const unordered_map<CustomFlag, string_view> customFlags =
 {
     { CustomFlag::EXPORT_COMPILE_COMMANDS, custom_export_comp_comm },
     { CustomFlag::EXPORT_VSCODE_SLN,       custom_export_vscode_sln },
@@ -531,18 +530,18 @@ namespace KalaMake::Core
         }
     }
 
-	const unordered_map<Version,      string_view, EnumHash<Version>>&      KalaMakeCore::GetVersions()      { return versions; }
-	const unordered_map<CategoryType, string_view, EnumHash<CategoryType>>& KalaMakeCore::GetCategoryTypes() { return categoryTypes; }
-	const unordered_map<FieldType,    string_view, EnumHash<FieldType>>&    KalaMakeCore::GetFieldTypes()    { return fieldTypes; }
+	const unordered_map<Version,      string_view>& KalaMakeCore::GetVersions()      { return versions; }
+	const unordered_map<CategoryType, string_view>& KalaMakeCore::GetCategoryTypes() { return categoryTypes; }
+	const unordered_map<FieldType,    string_view>& KalaMakeCore::GetFieldTypes()    { return fieldTypes; }
 
-	const unordered_map<BinaryType,           string_view, EnumHash<BinaryType>>&           KalaMakeCore::GetBinaryTypes()           { return binaryTypes; }
-	const unordered_map<CompilerLauncherType, string_view, EnumHash<CompilerLauncherType>>& KalaMakeCore::GetCompilerLauncherTypes() { return compilerLauncherTypes; }
-	const unordered_map<CompilerType,         string_view, EnumHash<CompilerType>>&         KalaMakeCore::GetCompilerTypes()         { return compilerTypes; }
-	const unordered_map<StandardType,         string_view, EnumHash<StandardType>>&         KalaMakeCore::GetStandardTypes()         { return standardTypes; }
-	const unordered_map<TargetType,           string_view, EnumHash<TargetType>>&           KalaMakeCore::GetTargetTypes()           { return targetTypes; }
-	const unordered_map<BuildType,            string_view, EnumHash<BuildType>>&            KalaMakeCore::GetBuildTypes()            { return buildTypes; }
-	const unordered_map<WarningLevel,         string_view, EnumHash<WarningLevel>>&         KalaMakeCore::GetWarningLevels()         { return warningLevels; }
-	const unordered_map<CustomFlag,           string_view, EnumHash<CustomFlag>>&           KalaMakeCore::GetCustomFlags()           { return customFlags; }
+	const unordered_map<BinaryType,           string_view>& KalaMakeCore::GetBinaryTypes()           { return binaryTypes; }
+	const unordered_map<CompilerLauncherType, string_view>& KalaMakeCore::GetCompilerLauncherTypes() { return compilerLauncherTypes; }
+	const unordered_map<CompilerType,         string_view>& KalaMakeCore::GetCompilerTypes()         { return compilerTypes; }
+	const unordered_map<StandardType,         string_view>& KalaMakeCore::GetStandardTypes()         { return standardTypes; }
+	const unordered_map<TargetType,           string_view>& KalaMakeCore::GetTargetTypes()           { return targetTypes; }
+	const unordered_map<BuildType,            string_view>& KalaMakeCore::GetBuildTypes()            { return buildTypes; }
+	const unordered_map<WarningLevel,         string_view>& KalaMakeCore::GetWarningLevels()         { return warningLevels; }
+	const unordered_map<CustomFlag,           string_view>& KalaMakeCore::GetCustomFlags()           { return customFlags; }
 
     void KalaMakeCore::ForceClose(
 		string_view title,

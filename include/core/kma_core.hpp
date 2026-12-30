@@ -15,8 +15,6 @@
 
 namespace KalaMake::Core
 {
-	using KalaHeaders::KalaCore::EnumHash;
-
 	using std::vector;
 	using std::string;
 	using std::string_view;
@@ -455,28 +453,28 @@ namespace KalaMake::Core
 			const vector<string>& params);
 
 		KNODISCARD
-		static const unordered_map<Version,      string_view, EnumHash<Version>>&      GetVersions();
+		static const unordered_map<Version,      string_view>& GetVersions();
 		KNODISCARD
-		static const unordered_map<CategoryType, string_view, EnumHash<CategoryType>>& GetCategoryTypes();
+		static const unordered_map<CategoryType, string_view>& GetCategoryTypes();
 		KNODISCARD
-		static const unordered_map<FieldType,    string_view, EnumHash<FieldType>>&    GetFieldTypes();
+		static const unordered_map<FieldType,    string_view>& GetFieldTypes();
 
 		KNODISCARD
-		static const unordered_map<BinaryType,           string_view, EnumHash<BinaryType>>&           GetBinaryTypes();
+		static const unordered_map<BinaryType,           string_view>& GetBinaryTypes();
 		KNODISCARD
-		static const unordered_map<CompilerLauncherType, string_view, EnumHash<CompilerLauncherType>>& GetCompilerLauncherTypes();
+		static const unordered_map<CompilerLauncherType, string_view>& GetCompilerLauncherTypes();
 		KNODISCARD
-		static const unordered_map<CompilerType,         string_view, EnumHash<CompilerType>>&         GetCompilerTypes();
+		static const unordered_map<CompilerType,         string_view>& GetCompilerTypes();
 		KNODISCARD
-		static const unordered_map<StandardType,         string_view, EnumHash<StandardType>>&         GetStandardTypes();
+		static const unordered_map<StandardType,         string_view>& GetStandardTypes();
 		KNODISCARD
-		static const unordered_map<TargetType,           string_view, EnumHash<TargetType>>&           GetTargetTypes();
+		static const unordered_map<TargetType,           string_view>& GetTargetTypes();
 		KNODISCARD
-		static const unordered_map<BuildType,            string_view, EnumHash<BuildType>>&            GetBuildTypes();
+		static const unordered_map<BuildType,            string_view>& GetBuildTypes();
 		KNODISCARD
-		static const unordered_map<WarningLevel,         string_view, EnumHash<WarningLevel>>&         GetWarningLevels();
+		static const unordered_map<WarningLevel,         string_view>& GetWarningLevels();
 		KNODISCARD
-		static const unordered_map<CustomFlag,           string_view, EnumHash<CustomFlag>>&           GetCustomFlags();
+		static const unordered_map<CustomFlag,           string_view>& GetCustomFlags();
 
 		//Use this when you absolutely need a hard crash at this very moment
 		KNORETURN

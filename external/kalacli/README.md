@@ -2,6 +2,8 @@
 
 This is a cli executable template with a custom terminal layout for C++ 20 on Windows and Linux.
 
+![KalaMake example](kalamake_example.png)
+
 The CLI draws its own borders, draws the page view box where the main content is drawn into, its title bar and an input field where you can type commands into for a more terminal-like experience like oldschool DOS or TempleOS or whatever.
 
 Please be aware that this library/software has limited or no documentation at the current stage due to the KalaKit and the Elypso Engine ecosystem being in early development, if you have questions then message me on discord at @kirjukala
