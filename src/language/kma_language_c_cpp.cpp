@@ -234,13 +234,13 @@ void PreCheck(GlobalData& globalData)
 	//
 
 	string_view compilerStr{};
-	string _ = EnumToString(
+	(void)EnumToString(
 		globalData.targetProfile.compiler,
 		KalaMakeCore::GetCompilerTypes(),
 		compilerStr);
 
 	string_view targetTypeStr{};
-	_ = EnumToString(
+	(void)EnumToString(
 		globalData.targetProfile.targetType,
 		KalaMakeCore::GetTargetTypes(),
 		targetTypeStr);
@@ -494,7 +494,7 @@ void Compile_Final(const GlobalData& globalData)
 			if (globalData.targetProfile.compilerLauncher != CompilerLauncherType::INVALID)
 			{
 				string_view compilerLauncher{};
-				string _ = EnumToString(
+				(void)EnumToString(
 					globalData.targetProfile.compilerLauncher,
 					KalaMakeCore::GetCompilerLauncherTypes(),
 					compilerLauncher);
@@ -507,7 +507,7 @@ void Compile_Final(const GlobalData& globalData)
 			string_view compiler{};
 			string targetTriple{};
 
-			string _ = EnumToString(
+			(void)EnumToString(
 				globalData.targetProfile.compiler,
 				KalaMakeCore::GetCompilerTypes(),
 				compiler);
@@ -570,7 +570,7 @@ void Compile_Final(const GlobalData& globalData)
 			//set standard
 
 			string_view standard{};
-			_ = EnumToString(
+			(void)EnumToString(
 				globalData.targetProfile.standard,
 				KalaMakeCore::GetStandardTypes(),
 				standard);
@@ -918,7 +918,7 @@ void Compile_Final(const GlobalData& globalData)
 							perFileCommand += " " + objFront + " \"" + objPath.string() + "\"";
 
 							string rfs{};
-							string _ = RemoveFromString(perFileCommand, "\"", rfs, true);
+							(void)RemoveFromString(perFileCommand, "\"", rfs, true);
 
 							commands.push_back(
 							{
@@ -1056,7 +1056,7 @@ void Compile_Final(const GlobalData& globalData)
 				&& globalData.targetProfile.binaryType != BinaryType::STATIC)
 			{
 				string_view compilerLauncher{};
-				string _ = EnumToString(
+				(void)EnumToString(
 					globalData.targetProfile.compilerLauncher, 
 					KalaMakeCore::GetCompilerLauncherTypes(), 
 					compilerLauncher);
@@ -1073,7 +1073,7 @@ void Compile_Final(const GlobalData& globalData)
 				|| globalData.targetProfile.binaryType == BinaryType::SHARED)
 			{
 				string_view nonStaticCompiler{};
-				string _ = EnumToString(
+				(void)EnumToString(
 					globalData.targetProfile.compiler,
 					KalaMakeCore::GetCompilerTypes(),
 					nonStaticCompiler);

@@ -1536,35 +1536,35 @@ string GetGlobalData(const vector<string>& content)
 
             if (fieldBlock.fieldName == field_binary_type)
             {
-                string _ = StringToEnum(
+                (void)StringToEnum(
                     expanded, 
                     binaryTypes, 
                     globalData.targetProfile.binaryType);
             }
             if (fieldBlock.fieldName == field_compiler_launcher)
             {
-                string _ = StringToEnum(
+                (void)StringToEnum(
                     expanded, 
                     compilerLauncherTypes, 
                     globalData.targetProfile.compilerLauncher);
             }
             if (fieldBlock.fieldName == field_compiler)
             {
-                string _ = StringToEnum(
+                (void)StringToEnum(
                     expanded, 
                     compilerTypes, 
                     globalData.targetProfile.compiler);
             }
             if (fieldBlock.fieldName == field_standard)
             {
-                string _ = StringToEnum(
+                (void)StringToEnum(
                     expanded, 
                     standardTypes, 
                     globalData.targetProfile.standard);
             }
             if (fieldBlock.fieldName == field_target_type)
             {
-                string _ = StringToEnum(
+                (void)StringToEnum(
                     expanded, 
                     targetTypes, 
                     globalData.targetProfile.targetType);
@@ -1597,7 +1597,7 @@ string GetGlobalData(const vector<string>& content)
             }
             if (fieldBlock.fieldName == field_build_type)
             {
-                string _ = StringToEnum(
+                (void)StringToEnum(
                     expanded,
                     buildTypes,
                     globalData.targetProfile.buildType);
@@ -1608,7 +1608,7 @@ string GetGlobalData(const vector<string>& content)
             }
             if (fieldBlock.fieldName == field_warning_level)
             {
-                string _ = StringToEnum(
+                (void)StringToEnum(
                     expanded, 
                     warningLevels, 
                     globalData.targetProfile.warningLevel);
@@ -1848,7 +1848,7 @@ string GetGlobalData(const vector<string>& content)
             {
                 CustomFlag flag{};
 
-                string _ = StringToEnum(
+                (void)StringToEnum(
                     value, 
                     customFlags, 
                     flag);
