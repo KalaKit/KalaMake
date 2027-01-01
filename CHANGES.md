@@ -2,11 +2,17 @@
 
 ## 2.1.0
 
-- standardized enums across KalaHeaders, KalaCLI and KalaMake
-- xavi99 discovered that mingw doesn't use ar rcs as the correct linker when using windows-gnu target type
-- added support for java27
+### new features
+
 - added "asm" standard, added "nasm" and "masm" compiler
+- added support for java27
 - zig requires "zig" standard, python requires "py" standard, assembly requires "asm" standard
+- added support for compiling assembly, c, c++, rust and zig sources into obj and for putting obj files into source
+- all links are ignored for assembly, c and c++ if building a static library 
+
+### fixes
+
+- fixed windows-gnu using correct linker if running via mingw (discovered by xavi99)
 - fixed source discovery for non-c/cpp languages
 - fixed zig files reaching the c/cpp backend
 - fixed zig auto-assigning job count
@@ -14,7 +20,11 @@
 - fixed c/c++ zig compiler reaching into zig backend
 - fixed rust linking for linux-gnu and linux-musl targets by using clang with lld
 - added missing msvc target type to rust and zig
-- added support for compiling c, c++, rust and zig sources into obj and for putting obj files into source
+- can no longer pass link flags to static libraries for assembly, c and c++
+- fixed zig library linking to correctly handle search directories and preserve explicit library paths
+- fixed validation mode skipping job detection
+- no longer resolving jobs before referenced compiler is resolved
+- no longer silently accepting unknown categories
 
 ## 2.0.3
 

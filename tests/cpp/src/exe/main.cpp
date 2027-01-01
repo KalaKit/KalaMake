@@ -2,5 +2,5 @@
 
 int main()
 {
-    print("hello from c++!");
+	print("hello from c++!");
 }

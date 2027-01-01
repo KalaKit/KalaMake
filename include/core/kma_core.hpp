@@ -11,7 +11,7 @@
 #include <unordered_map>
 #include <source_location>
 
-#include "core_utils.hpp"
+#include "macros.hpp"
 
 namespace KalaMake::Core
 {
@@ -56,64 +56,45 @@ namespace KalaMake::Core
 	{
 		INVALID,
 
-		//What is the target type of the binary,
-		//supported by all languages
+		//What is the target type of the binary
 		BINARY_TYPE,
-		//Which compiler launcher runs before the compiler,
-		//only for C and C++
+		//Which compiler launcher runs before the compiler
 		COMPILER_LAUNCHER,
-		//Which compiler is used to compile this binary source code,
-		//supported by all languages
+		//Which compiler is used to compile this binary source code
 		COMPILER,
-		//Which language standard is used to compile this source code,
-		//only for C, C++, Java and Rust
+		//Which language standard is used to compile this source code
 		STANDARD,
-		//What is the target platform of the binary,
-		//only for C, C++, Zig and Rust
+		//What is the target platform of the binary
 		TARGET_TYPE,
-		//How many jobs are allowed to do in parallel for compilation,
-		//only for C and C++
+		//How many jobs are allowed to do in parallel for compilation
 		JOBS,
 
-		//What is the name of the the binary,
-		//supported by all languages
+		//What is the name of the the binary
 		BINARY_NAME,
-		//Which build type is the binary,
-		//only for C, C++, Java, Zig and Rust
+		//Which build type is the binary
 		BUILD_TYPE,
-		//Where is the binary built to,
-		//supported by all languages
+		//Where is the binary built to
 		BUILD_PATH,
-		//Where are the source code files of the binary located,
-		//supported by all languages
+		//Where are the source code files of the binary located
 		SOURCES,
-		//Where are the header files of the binary located,
-		//only for C and C++
+		//Where are the header files of the binary located
 		HEADERS,
-		//What links will be added to the binary,
-		//only for C, C++, Java and Rust
+		//What links will be added to the binary
 		LINKS,
-		//What warning level will compilation and linking use, defaults to 'none',
-		//only for C and C++
+		//What warning level will compilation and linking use, defaults to 'none'
 		WARNING_LEVEL,
-		//What defines will be added to the binary,
-		//only for C, C++, Java (modules) and Rust (--cfg)
+		//What defines will be added to the binary
 		DEFINES,
-		//What flags will be passed to the compiler stage,
-		//supported by all languages
+		//What flags will be passed to the compiler stage
 		COMPILE_FLAGS,
-		//What flags will be passed to the link stage,
-		//only for C and C++
+		//What flags will be passed to the link stage
 		LINK_FLAGS,
-		//What kalamake-specific flags will trigger extra actions,
-		//supported by all languages
+		//What kalamake-specific flags will trigger extra actions
 		CUSTOM_FLAGS,
 
-		//Pre-build action field, can add as many as you want,
-		//supported by all languages
+		//Pre-build action field, can add as many as you want
 		PRE_BUILD_ACTION,
-		//Post-build action field, can add as many as you want,
-		//supported by all languages
+		//Post-build action field, can add as many as you want
 		POST_BUILD_ACTION
 	};
 
@@ -124,19 +105,15 @@ namespace KalaMake::Core
 
 		//Creates a runnable executable
 		EXECUTABLE,
-		//Creates an object file,
-		//not used in Java and Python
+		//Creates an object file
 		OBJECT,
-		//Creates a static library,
-		//not used in Java and Python
+		//Creates a static library
 		STATIC,
-		//Creates a shared library,
-		//not used in Java and Python
+		//Creates a shared library
 		SHARED
 	};
 
-	//Specifies a compiler launcher program that runs before the compiler,
-	//only for C and C++
+	//Specifies a compiler launcher program that runs before the compiler
 	enum class CompilerLauncherType
 	{
 		INVALID,
@@ -198,8 +175,7 @@ namespace KalaMake::Core
 		RUST
 	};
 
-	//Allowed standard types that can be added to the standard field,
-	//only for C, C++, Java and Rust
+	//Allowed standard types that can be added to the standard field
 	enum class StandardType
 	{
 		INVALID,
@@ -263,8 +239,7 @@ namespace KalaMake::Core
 		ASSEMBLY
 	};
 
-	//Allowed target types that can be added to the targettype field,
-	//only for C, C++, Zig and Rust
+	//Allowed target types that can be added to the targettype field
 	enum class TargetType
 	{
 		INVALID,
@@ -279,8 +254,7 @@ namespace KalaMake::Core
 		WINDOWS_MSVC
 	};
 
-	//Allowed build types that can be added to the buildtype field,
-	//only for C, C++, Java and Rust
+	//Allowed build types that can be added to the buildtype field
 	enum class BuildType
 	{
 		INVALID,
@@ -289,16 +263,13 @@ namespace KalaMake::Core
 		DEBUG,
 		//Creates a release binary
 		RELEASE,
-		//Creates a release binary with debug flag,
-		//same as release on Java
+		//Creates a release binary with debug flag
 		RELDEBUG,
-		//Creates a release binary with smallest size flags,
-		//same as release on Java
+		//Creates a release binary with smallest size flags
 		MINSIZEREL
 	};
 
 	//Allowed warning levels that can be added to the warninglevel field,
-	//only for C and C++,
 	//requires 'TYPE_' prefix because Windows defines STRICT
 	enum class WarningLevel
 	{
@@ -330,32 +301,24 @@ namespace KalaMake::Core
 		EXPORT_VSCODE_SLN,
 
 		//Treats all warnings as errors,
-		//only for C and C++
 		WARNINGS_AS_ERRORS,
 		//Embed the C/C++ runtime into the binary,
-		//dynamic runtime is enabled by default unless this is added,
-		//only for C and C++, not used in linux
+		//dynamic runtime is enabled by default unless this is added
 		MSVC_STATIC_RUNTIME,
-		//Creates a .pdb file for debug symbols or embeds the symbols directly to the exe in any build type,
-		//only for C and C++
+		//Creates a .pdb file for debug symbols or embeds the symbols directly to the exe in any build type
 		GENERATE_SYMBOLS,
-		//Does not show the console on Windows when launching an executable,
-		//only for C and C++
+		//Does not show the console on Windows when launching an executable
 		NO_CONSOLE,
 
-		//Package the created jar file into an executable,
-		//only for Java
+		//Package the created jar file into an executable
 		PACKAGE_JAR,
-		//Attaches the jpackage-made exe to windows console,
-		//only for Java
+		//Attaches the jpackage-made exe to windows console
 		JAVA_WIN_CONSOLE,
-		//Creates .classpath file in project root like compile_commans.json,
-		//only for Java
+		//Creates .classpath file in project root like compile_commans.json
 		EXPORT_JAVA_SLN,
 
 		//Pyinstaller bundles everything into a single exe, all files are extracted at each run,
-		//otherwise it creates a dir with all content with faster startup.
-		//only for Python
+		//otherwise it creates a dir with all content with faster startup
 		PYTHON_ONE_FILE
 	};
 	
@@ -364,57 +327,40 @@ namespace KalaMake::Core
 		//what is the name of this profile
 		string profileName{};
 
-		//what is the target type of the binary,
-		//supported by all languages
+		//what is the target type of the binary
 		BinaryType binaryType{};
 		//which compiler launcher runs before the compiler,
-		//only for C and C++
 		CompilerLauncherType compilerLauncher{};
-		//which compiler is used to compile this binary source code,
-		//supported by all languages
+		//which compiler is used to compile this binary source code
 		CompilerType compiler{};
-		//which language standard is used to compile this source code,
-		//supported by all languages
+		//which language standard is used to compile this source code
 		StandardType standard{};
-		//what is the target platform of the binary,
-		//only for C, C++, Zig and Rust
+		//what is the target platform of the binary
 		TargetType targetType{};
-		//how many parallel compilation jobs are allowed,
-		//only for C and C++
+		//how many parallel compilation jobs are allowed
 		u16 jobs{};
 
-		//what is the target type of the binary,
-		//supported by all languages
+		//what is the target type of the binary
 		string binaryName{};
-		//which build type is the binary,
-		//only for C, C++, Java and Rust
+		//which build type is the binary
 		BuildType buildType{};
-		//where is the binary built to,
-		//supported by all languages
+		//where is the binary built to
 		path buildPath{};
-		//where are the source code files of the binary located,
-		//supported by all languages
+		//where are the source code files of the binary located
 		vector<path> sources{};
-		//where are the header files of the binary located,
-		//only for C and C++
+		//where are the header files of the binary located
 		vector<path> headers{};
-		//what links will be added to the binary,
-		//only for C, C++ and Java
+		//what links will be added to the binary
 		vector<path> links{};
 		//what warning level will compilation and linking use, defaults to 'none',
-		//only for C and C++
 		WarningLevel warningLevel;
-		//what defines will be added to the binary,
-		//only for C, C++, Java (modules) and Rust (--cfg)
+		//what defines will be added to the binary
 		vector<string> defines{};
-		//what flags will be passed to the compiler stage,
-		//supported by all languages
+		//what flags will be passed to the compiler stage
 		vector<string> compileFlags{};
-		//what flags will be passed to the link stage,
-		//only for C and C++
+		//what flags will be passed to the link stage
 		vector<string> linkFlags{};
-		//what kalamake-specific flags will trigger extra actions,
-		//supported by all languages
+		//what kalamake-specific flags will trigger extra actions
 		vector<CustomFlag> customFlags{};
 
 		//what actions will be done before generation, compilation and linking starts

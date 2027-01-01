@@ -10,6 +10,7 @@
 #include "core_utils.hpp"
 #include "log_utils.hpp"
 #include "file_utils.hpp"
+#include "string_utils.hpp"
 
 #include "language/kma_language.hpp"
 #include "core/kma_core.hpp"
@@ -20,6 +21,8 @@ using KalaHeaders::KalaCore::RemoveDuplicates;
 using KalaHeaders::KalaCore::ContainsValue;
 
 using KalaHeaders::KalaFile::CreateNewDirectory;
+
+using KalaHeaders::KalaString::RemoveFromString;
 
 using KalaHeaders::KalaLog::Log;
 using KalaHeaders::KalaLog::LogType;
@@ -47,6 +50,12 @@ using std::filesystem::current_path;
 using std::filesystem::exists;
 using std::filesystem::is_regular_file;
 using std::filesystem::is_directory;
+using std::filesystem::last_write_time;
+using std::filesystem::file_time_type;
+using std::filesystem::directory_iterator;
+using std::filesystem::recursive_directory_iterator;
+using std::min;
+using std::atomic;
 using std::thread;
 using std::mutex;
 
@@ -62,6 +71,28 @@ constexpr string_view objFolderName = "obj";
 constexpr string_view target_type_nasm_linux = "elf64";
 //nasm + windows-msvc/windows-gnu
 constexpr string_view target_type_nasm_windows = "win64";
+
+//gcc + linux-gnu
+constexpr string_view target_type_linux_gnu_gcc = "x86_64-linux-gnu-gcc";
+//clang + linux-gnu
+constexpr string_view target_type_linux_gnu_clang = "x86_64-linux-gnu";
+
+//gcc + linux-musl
+constexpr string_view target_type_linux_musl_gcc = "x86_64-linux-musl-gcc";
+//clang + linux_musl
+constexpr string_view target_type_linux_musl_clang = "x86_64-linux-musl";
+
+//gcc + windows-gnu
+constexpr string_view target_type_win_gnu_gcc = "x86_64-w64-mingw32-gcc";
+//clang + windows-gnu
+constexpr string_view target_type_win_gnu_clang = "x86_64-windows-gnu";
+
+//clang + windows-msvc
+constexpr string_view target_type_win_msvc_clang = "x86_64-pc-windows-msvc";
+
+static file_time_type kmakeTime{};
+
+static string linker{};
 
 static void PreCheck(GlobalData& globalData);
 
@@ -112,18 +143,18 @@ namespace KalaMake::Language
 
 void PreCheck(GlobalData& globalData)
 {
-    if (globalData.targetProfile.standard == StandardType::INVALID)
-    {
-        KalaMakeCore::ForceClose(
+	if (globalData.targetProfile.standard == StandardType::INVALID)
+	{
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_ASSEMBLY",
-			"Field 'standard' must be assigned in Assembly!");
-    }
+			"Field 'standard' must be assigned!");
+	}
 	if (globalData.targetProfile.buildType == BuildType::INVALID)
-    {
-        KalaMakeCore::ForceClose(
+	{
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_ASSEMBLY",
-			"Field 'buildtype' must be assigned in Assembly!");
-    }
+			"Field 'buildtype' must be assigned!");
+	}
 	if (globalData.targetProfile.targetType == TargetType::INVALID)
 	{
 #if defined(KWIN_ANY)
@@ -133,95 +164,139 @@ void PreCheck(GlobalData& globalData)
 #endif
 	}
 
-    //
-    // ENSURE UNSUPPORTED FIELDS ARE NOT USED
-    //
-    
-    if (globalData.targetProfile.compilerLauncher != CompilerLauncherType::INVALID)
-    {
-        KalaMakeCore::ForceClose(
+	//
+	// ENSURE UNSUPPORTED FIELDS ARE NOT USED
+	//
+	
+	if (globalData.targetProfile.compilerLauncher != CompilerLauncherType::INVALID)
+	{
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_ASSEMBLY",
-			"Field 'compilerlauncher' is not supported in Assembly!");
-    }
-    if (!globalData.targetProfile.headers.empty())
-    {
-        KalaMakeCore::ForceClose(
+			"Field 'compilerlauncher' is not supported!");
+	}
+	if (!globalData.targetProfile.headers.empty())
+	{
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_ASSEMBLY",
-			"Field 'headers' is not supported in Assembly!");
-    }
+			"Field 'headers' is not supported!");
+	}
 
 	if (ContainsValue(
 			globalData.targetProfile.customFlags, 
 			CustomFlag::EXPORT_COMPILE_COMMANDS))
 	{
-        KalaMakeCore::ForceClose(
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_ASSEMBLY",
-			"Custom flag 'export-compile-commands' is not supported in Assembly!");
+			"Custom flag 'export-compile-commands' is not supported!");
 	}
-    if (ContainsValue(
+	if (ContainsValue(
 		globalData.targetProfile.customFlags, 
 		CustomFlag::MSVC_STATIC_RUNTIME))
 	{
-        KalaMakeCore::ForceClose(
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_ASSEMBLY",
-			"Custom flag 'msvc-static-runtime' is not supported in Assembly!");
+			"Custom flag 'msvc-static-runtime' is not supported!");
 	}
 	if (ContainsValue(
 		globalData.targetProfile.customFlags, 
 		CustomFlag::GENERATE_SYMBOLS))
 	{
-        KalaMakeCore::ForceClose(
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_ASSEMBLY",
-			"Custom flag 'generate-symbols' is not supported in Assembly!");
+			"Custom flag 'generate-symbols' is not supported!");
 	}
 	if (ContainsValue(
 		globalData.targetProfile.customFlags, 
 		CustomFlag::NO_CONSOLE))
 	{
-        KalaMakeCore::ForceClose(
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_ASSEMBLY",
-			"Custom flag 'no-console' is not supported in Assembly!");
+			"Custom flag 'no-console' is not supported!");
 	}
 	if (ContainsValue(
 		globalData.targetProfile.customFlags, 
 		CustomFlag::PACKAGE_JAR))
 	{
-        KalaMakeCore::ForceClose(
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_ASSEMBLY",
-			"Custom flag 'package-jar' is not supported in Assembly!");
+			"Custom flag 'package-jar' is not supported!");
 	}
 	if (ContainsValue(
 		globalData.targetProfile.customFlags, 
 		CustomFlag::JAVA_WIN_CONSOLE))
 	{
-        KalaMakeCore::ForceClose(
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_ASSEMBLY",
-			"Custom flag 'java-win-console' is not supported in Assembly!");
+			"Custom flag 'java-win-console' is not supported!");
 	}
 	if (ContainsValue(
 		globalData.targetProfile.customFlags, 
 		CustomFlag::EXPORT_JAVA_SLN))
 	{
-        KalaMakeCore::ForceClose(
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_ASSEMBLY",
-			"Custom flag 'export-java-sln' is not supported in Assembly!");
+			"Custom flag 'export-java-sln' is not supported!");
 	}
 	if (ContainsValue(
 		globalData.targetProfile.customFlags, 
 		CustomFlag::PYTHON_ONE_FILE))
 	{
-        KalaMakeCore::ForceClose(
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_ASSEMBLY",
-			"Custom flag 'python-one-file' is not supported in Assembly!");
+			"Custom flag 'python-one-file' is not supported!");
 	}
 	
-    if (globalData.targetProfile.binaryType == BinaryType::OBJECT
-        && !globalData.targetProfile.links.empty())
-    {
-        KalaMakeCore::ForceClose(
+	if (globalData.targetProfile.binaryType == BinaryType::STATIC)
+	{
+		if (!globalData.targetProfile.linkFlags.empty())
+		{
+			KalaMakeCore::ForceClose(
+				"LANGUAGE_ASSEMBLY",
+				"Link flags are not supported for static libraries!");
+		}
+	}
+	
+	if (globalData.targetProfile.binaryType == BinaryType::OBJECT
+		&& !globalData.targetProfile.links.empty())
+	{
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_ASSEMBLY",
 			"Links are not allowed for object output!");
-    }
+	}
+	
+	if (globalData.targetProfile.binaryType == BinaryType::STATIC)
+	{
+#if defined(KWIN_ANY)
+		if (globalData.targetProfile.targetType != TargetType::WINDOWS_MSVC)
+		{
+			linker = "ar rcs";
+		}
+		else linker = "lib";
+#else
+		linker = "ar rcs";
+#endif
+	}
+	else
+	{
+		if (system("clang --version") == 0) linker = "clang";
+#if !defined(KWIN_MSVC)
+		if (linker.empty()
+			&& system("gcc --version") == 0) linker = "gcc";
+#else
+		if (linker.empty()
+			&& system("cl /?") == 0)
+		{
+			linker = "cl";
+		}
+#endif
+		
+		if (linker.empty())
+		{
+			KalaMakeCore::ForceClose(
+				"LANGUAGE_ASSEMBLY",
+				"No valid linker was found!");
+		}
+	}
 
 	//
 	// FILTER OUT BAD SOURCE FILES 
@@ -566,6 +641,120 @@ void Compile_Final(const GlobalData& globalData)
 				
 			vector<path> compiledObj{};
 			mutex m_compiledObj{};
+			
+			kmakeTime = last_write_time(globalData.projectFile);
+			
+			auto needs_compile = [](
+				const path& source,
+				const path& object) -> bool
+				{
+					if (!exists(object)) return true;
+					
+					const file_time_type objTime = last_write_time(object);
+					const file_time_type srcTime = last_write_time(source);
+					
+					return objTime < kmakeTime || objTime < srcTime;
+				};
+				
+			auto compile = [
+				&globalData,
+				&buildPath,
+				&extension,
+				&command,
+				&objFront,
+				needs_compile,
+				&compiledObj,
+				&m_compiledObj](int targetIndex) -> void
+				{
+					const path& s = globalData.targetProfile.sources[targetIndex];
+					
+					path objPath = buildPath / (s.stem().string() + extension);
+					
+					string perFileCommand = command;
+					
+					perFileCommand += " \"" + s.string() + "\"";
+					perFileCommand += " " + objFront + " \"" + objPath.string() + "\"";
+					
+					if (needs_compile(s, objPath))
+					{
+						Log::Print(
+							"Starting to compile via '" + perFileCommand + "'",
+							"LANGUAGE_ASSEMBLY",
+							LogType::LOG_INFO,
+							0,
+							true);
+							
+						if (system(perFileCommand.c_str()) != 0)
+						{
+							KalaMakeCore::ForceClose(
+								"LANGUAGE_ASSEMBLY",
+								"Failed to compile object file '" + objPath.string() + "'!");
+						}
+					}
+					else
+					{
+						Log::Print(
+							"Skipping compilation of object file '" + perFileCommand + "' because it is newer than its source.\n",
+							"LANGUAGE_ASSEMBLY",
+							LogType::LOG_INFO,
+							0,
+							true);
+					}
+					
+					m_compiledObj.lock();
+					compiledObj.push_back(objPath);
+					m_compiledObj.unlock();
+				};
+				
+			GenerateSteps(globalData);
+			
+			vector<size_t> sourceIndices{};
+			
+			for (size_t i = 0; i < globalData.targetProfile.sources.size(); ++i)
+			{
+				const path& source = globalData.targetProfile.sources[i];
+				string ext = source.extension().string();
+				
+				if (ext != ".o"
+					&& ext != ".obj")
+				{
+					sourceIndices.push_back(i);
+				}
+				else objIndices.push_back(i);
+			}
+			
+			if (sourceIndices.size() == 1) compile(sourceIndices[0]);
+			else
+			{
+				u16 max_jobs = min(
+					scast<size_t>(globalData.targetProfile.jobs),
+					sourceIndices.size());
+					
+				atomic<int> next{};
+				vector<thread> workers{};
+				
+				for (u16 i = 0; i < max_jobs; ++i)
+				{
+					workers.emplace_back([
+						&next,
+						&sourceIndices,
+						compile]
+						{
+							while(true)
+							{
+								int idx = next++;
+								
+								if (scast<size_t>(idx) >= sourceIndices.size()) break;
+								
+								compile(sourceIndices[idx]);
+							}
+						});
+				}
+				
+				for (auto& w : workers) w.join();
+			}
+			
+			return compiledObj;
 		};
 		
 	//
@@ -582,30 +771,68 @@ void Compile_Final(const GlobalData& globalData)
 			
 			//set compiler
 			
-			command += isMasm
-				? "ml64"
-				: "nasm";
+			string compiler = linker;
 			string targetTriple{};
 			
-			switch (globalData.targetProfile.targetType)
+			if (globalData.targetProfile.binaryType == BinaryType::EXECUTABLE
+				|| globalData.targetProfile.binaryType == BinaryType::SHARED)
 			{
-			case TargetType::WINDOWS_MSVC:
-			case TargetType::WINDOWS_GNU:
-				if (!isMasm) targetTriple = " -f " + string(target_type_nasm_windows);
-				break;
-			case TargetType::LINUX_GNU:
-			case TargetType::LINUX_MUSL:
-				targetTriple = " -f " + string(target_type_nasm_linux);
-				break;
-			default:
-				break;
+				if (globalData.targetProfile.targetType == TargetType::LINUX_GNU)
+				{
+					if (linker == "gcc") compiler = target_type_linux_gnu_gcc;
+					else targetTriple = target_type_linux_gnu_clang;
+				}
+				else if (globalData.targetProfile.targetType == TargetType::LINUX_MUSL)
+				{
+					if (linker == "gcc") compiler = target_type_linux_musl_gcc;
+					else targetTriple = target_type_linux_musl_clang;
+				}
+				else if (globalData.targetProfile.targetType == TargetType::WINDOWS_GNU)
+				{
+					if (linker == "gcc") compiler = target_type_win_gnu_gcc;
+					else targetTriple = target_type_win_gnu_clang;
+				}
+				else
+				{
+					if (linker == "clang") targetTriple = target_type_win_msvc_clang;
+				}
 			}
 			
-			command += targetTriple;
+			command += compiler;
+			
+			if (!isWindows
+				&& globalData.targetProfile.targetType == TargetType::WINDOWS_GNU
+				&& linker == "clang"
+				&& (globalData.targetProfile.binaryType == BinaryType::EXECUTABLE
+				|| globalData.targetProfile.binaryType == BinaryType::SHARED))
+			{
+				command += " -fuse-ld=lld";
+			}
+			
+			//-target only for clang
+			if (!targetTriple.empty()) command += " -target " + targetTriple;
 			
 			//set output
+
+			string outputArgFront{};
+			string outputArg{};
 			
-			command += isMasm ? " /Fo" : " -o";
+			if (globalData.targetProfile.binaryType == BinaryType::EXECUTABLE
+				|| globalData.targetProfile.binaryType == BinaryType::SHARED)
+			{
+				//link-time shared flag for output
+				outputArgFront = globalData.targetProfile.binaryType == BinaryType::SHARED
+					? (linker == "cl" ? "/LD" : "-shared")
+					: string{};
+					
+				outputArg = linker == "cl"
+					? "/Fe:"
+					: "-o ";
+			}
+			else
+			{
+				if (compiler == "lib") outputArg = "/OUT";
+			}
 			
 			path buildPath = globalData.targetProfile.buildPath;
 			string binaryName = globalData.targetProfile.binaryName;
@@ -628,7 +855,7 @@ void Compile_Final(const GlobalData& globalData)
 			}
 			else if (globalData.targetProfile.binaryType == BinaryType::OBJECT)
 			{
-                //empty because object files are already handled separately anyway
+				//empty because object files are already handled separately anyway
 			}
 			else if (globalData.targetProfile.binaryType == BinaryType::SHARED)
 			{
@@ -672,7 +899,17 @@ void Compile_Final(const GlobalData& globalData)
 			
 			for (const auto& o : objFiles)
 			{
-				
+				command += " \"" + o.string() + "\"";
+			}
+			
+			//set links
+
+			if (!globalData.targetProfile.links.empty())
+			{
+				for (const path& l : globalData.targetProfile.links)
+				{
+					
+				}
 			}
 		};
 		

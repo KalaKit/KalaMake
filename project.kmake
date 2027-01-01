@@ -9,12 +9,12 @@ dir_debug: "build/temp/debug-"
 name_kc: "kalacli"
 comm_objcopy: "objcopy --remove-section .note.gnu.property"
 links_win:
-    "msvcrt",
-    "msvcprt",
-    "ucrt",
-    "vcruntime",
-    "shell32",
-    "user32"
+	"msvcrt",
+	"msvcprt",
+	"ucrt",
+	"vcruntime",
+	"shell32",
+	"user32"
 
 #global
 compilerlauncher: "ccache"
@@ -43,15 +43,15 @@ buildtype: "debug"
 buildpath: "${dir_debug}linux"
 links: "external/kalacli/lib${name_kc}d.a"
 postbuildaction:
-    //strips stupid avx requirements that cachyos seems to add for no reason
-    "${comm_objcopy} ${dir_debug}linux/${name_bin}"
+	//strips stupid avx requirements that cachyos seems to add for no reason
+	"${comm_objcopy} ${dir_debug}linux/${name_bin}"
 
 #profile release-linux
 buildtype: "minsizerel"
 buildpath: "${dir_release}linux"
 links: "external/kalacli/lib${name_kc}.a"
 postbuildaction:
-    //strips stupid avx requirements that cachyos seems to add for no reason
-    "${comm_objcopy} ${dir_release}linux/${name_bin}"
+	//strips stupid avx requirements that cachyos seems to add for no reason
+	"${comm_objcopy} ${dir_release}linux/${name_bin}"
 postbuildaction:
-    "strip --strip-unneeded ${dir_release}linux/${name_bin}"
+	"strip --strip-unneeded ${dir_release}linux/${name_bin}"

@@ -8,6 +8,7 @@
 #include <filesystem>
 #include <fstream>
 
+#include "core_utils.hpp"
 #include "log_utils.hpp"
 
 #include "language/kma_language.hpp"
@@ -53,7 +54,7 @@ static void Compile_Final(const GlobalData& globalData);
 
 static void GenerateSteps(const GlobalData& globalData)
 {
-    bool canGenerateVSCodeSln = ContainsValue(globalData.targetProfile.customFlags, CustomFlag::EXPORT_VSCODE_SLN);
+	bool canGenerateVSCodeSln = ContainsValue(globalData.targetProfile.customFlags, CustomFlag::EXPORT_VSCODE_SLN);
 
 	if (canGenerateVSCodeSln)
 	{
@@ -93,109 +94,109 @@ namespace KalaMake::Language
 
 void PreCheck(GlobalData& globalData)
 {
-    //
-    // ENSURE UNSUPPORTED FIELDS ARE NOT USED
-    //
+	//
+	// ENSURE UNSUPPORTED FIELDS ARE NOT USED
+	//
 
-    if (globalData.targetProfile.binaryType != BinaryType::EXECUTABLE)
-    {
-        KalaMakeCore::ForceClose(
-			"LANGUAGE_PYTHON",
-			"Python only supports executables!");
-    }
-    if (globalData.targetProfile.compilerLauncher != CompilerLauncherType::INVALID)
-    {
-        KalaMakeCore::ForceClose(
-			"LANGUAGE_PYTHON",
-			"Field 'compilerlauncher' is not supported in Python!");
-    }
-    if (globalData.targetProfile.targetType != TargetType::INVALID)
-    {
-        KalaMakeCore::ForceClose(
-			"LANGUAGE_PYTHON",
-			"Field 'targettype' is not supported in Python!");
-    }
-    if (!globalData.targetProfile.headers.empty())
-    {
-        KalaMakeCore::ForceClose(
-			"LANGUAGE_PYTHON",
-			"Field 'headers' is not supported in Python!");
-    }
-    if (!globalData.targetProfile.links.empty())
+	if (globalData.targetProfile.binaryType != BinaryType::EXECUTABLE)
 	{
 		KalaMakeCore::ForceClose(
 			"LANGUAGE_PYTHON",
-			"Field 'links' is not supported in Python!");
+			"Python only supports executables!");
 	}
-    if (globalData.targetProfile.warningLevel != WarningLevel::TYPE_INVALID)
-    {
-        KalaMakeCore::ForceClose(
+	if (globalData.targetProfile.compilerLauncher != CompilerLauncherType::INVALID)
+	{
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_PYTHON",
-			"Field 'warninglevel' is not supported in Python!");
-    }
-    if (!globalData.targetProfile.linkFlags.empty())
-    {
-        KalaMakeCore::ForceClose(
+			"Field 'compilerlauncher' is not supported!");
+	}
+	if (globalData.targetProfile.targetType != TargetType::INVALID)
+	{
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_PYTHON",
-			"Field 'linkflags' is not supported in Python!");
-    }
+			"Field 'targettype' is not supported!");
+	}
+	if (!globalData.targetProfile.headers.empty())
+	{
+		KalaMakeCore::ForceClose(
+			"LANGUAGE_PYTHON",
+			"Field 'headers' is not supported!");
+	}
+	if (!globalData.targetProfile.links.empty())
+	{
+		KalaMakeCore::ForceClose(
+			"LANGUAGE_PYTHON",
+			"Field 'links' is not supported!");
+	}
+	if (globalData.targetProfile.warningLevel != WarningLevel::TYPE_INVALID)
+	{
+		KalaMakeCore::ForceClose(
+			"LANGUAGE_PYTHON",
+			"Field 'warninglevel' is not supported!");
+	}
+	if (!globalData.targetProfile.linkFlags.empty())
+	{
+		KalaMakeCore::ForceClose(
+			"LANGUAGE_PYTHON",
+			"Field 'linkflags' is not supported!");
+	}
 
-    if (!globalData.targetProfile.defines.empty())
-    {
-        KalaMakeCore::ForceClose(
+	if (!globalData.targetProfile.defines.empty())
+	{
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_PYTHON",
-			"Field 'defines' is not supported in Python!");
-    }
-    if (!globalData.targetProfile.links.empty())
-    {
-        KalaMakeCore::ForceClose(
+			"Field 'defines' is not supported!");
+	}
+	if (!globalData.targetProfile.links.empty())
+	{
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_PYTHON",
-			"Field 'links' is not supported in Python!");
-    }
-    if (globalData.targetProfile.jobs != 0)
-    {
-        KalaMakeCore::ForceClose(
+			"Field 'links' is not supported!");
+	}
+	if (globalData.targetProfile.jobs != 0)
+	{
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_PYTHON",
-			"Field 'jobs' is not supported in Python!");
-    }
+			"Field 'jobs' is not supported!");
+	}
 
 	if (ContainsValue(
 		globalData.targetProfile.customFlags, 
 		CustomFlag::EXPORT_COMPILE_COMMANDS))
 	{
-        KalaMakeCore::ForceClose(
-		    "LANGUAGE_PYTHON",
-		    "Custom flag 'export-compile-commands' is not supported in Python!");
+		KalaMakeCore::ForceClose(
+			"LANGUAGE_PYTHON",
+			"Custom flag 'export-compile-commands' is not supported!");
 	}
 	if (ContainsValue(
 		globalData.targetProfile.customFlags, 
 		CustomFlag::WARNINGS_AS_ERRORS))
 	{
-        KalaMakeCore::ForceClose(
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_PYTHON",
-			"Custom flag 'warnings-as-errors' is not supported in Python!");
+			"Custom flag 'warnings-as-errors' is not supported!");
 	}
-    if (ContainsValue(
+	if (ContainsValue(
 		globalData.targetProfile.customFlags, 
 		CustomFlag::MSVC_STATIC_RUNTIME))
 	{
-        KalaMakeCore::ForceClose(
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_PYTHON",
-			"Custom flag 'msvc-static-runtime' is not supported in Python!");
+			"Custom flag 'msvc-static-runtime' is not supported!");
 	}
 	if (ContainsValue(
 		globalData.targetProfile.customFlags, 
 		CustomFlag::GENERATE_SYMBOLS))
 	{
-        KalaMakeCore::ForceClose(
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_PYTHON",
-			"Custom flag 'generate-symbols' is not supported in Python!");
+			"Custom flag 'generate-symbols' is not supported!");
 	}
 	if (ContainsValue(
 		globalData.targetProfile.customFlags, 
 		CustomFlag::NO_CONSOLE))
 	{
-        KalaMakeCore::ForceClose(
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_PYTHON",
 			"Custom flag 'no-console' is not supported in Java!");
 	}
@@ -203,28 +204,28 @@ void PreCheck(GlobalData& globalData)
 		globalData.targetProfile.customFlags, 
 		CustomFlag::PACKAGE_JAR))
 	{
-        KalaMakeCore::ForceClose(
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_PYTHON",
-			"Custom flag 'package-jar' is not supported in Python!");
+			"Custom flag 'package-jar' is not supported!");
 	}
 	if (ContainsValue(
 		globalData.targetProfile.customFlags, 
 		CustomFlag::JAVA_WIN_CONSOLE))
 	{
-        KalaMakeCore::ForceClose(
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_PYTHON",
-			"Custom flag 'java-win-console' is not supported in Python!");
+			"Custom flag 'java-win-console' is not supported!");
 	}
 	if (ContainsValue(
 		globalData.targetProfile.customFlags, 
 		CustomFlag::EXPORT_JAVA_SLN))
 	{
-        KalaMakeCore::ForceClose(
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_PYTHON",
-			"Custom flag 'export-java-sln' is not supported in Python!");
+			"Custom flag 'export-java-sln' is not supported!");
 	}
 
-    //
+	//
 	// FILTER OUT BAD SOURCE FILES 
 	//
 
@@ -235,28 +236,28 @@ void PreCheck(GlobalData& globalData)
 		{
 			if (!mainPython.empty())
 			{
-                KalaMakeCore::ForceClose(
-				    "LANGUAGE_PYTHON",
-				    "Cannot have more than one main Python script! Please ensure you only have one Main.py or main.py script, and not both.");
+				KalaMakeCore::ForceClose(
+					"LANGUAGE_PYTHON",
+					"Cannot have more than one main Python script! Please ensure you only have one Main.py or main.py script, and not both.");
 			}
 
-            if (is_empty(p))
-            {
-                KalaMakeCore::ForceClose(
-				    "LANGUAGE_PYTHON",
-				    "Main Python script was empty!");
-            }
+			if (is_empty(p))
+			{
+				KalaMakeCore::ForceClose(
+					"LANGUAGE_PYTHON",
+					"Main Python script was empty!");
+			}
 
-            mainPython = p;
+			mainPython = p;
 		}
 	}
 
-    if (mainPython.empty())
-    {
-        KalaMakeCore::ForceClose(
-            "LANGUAGE_PYTHON",
-            "Did not find main Python script! Please ensure Main.py or main.py is added to sources.");
-    }
+	if (mainPython.empty())
+	{
+		KalaMakeCore::ForceClose(
+			"LANGUAGE_PYTHON",
+			"Did not find main Python script! Please ensure Main.py or main.py is added to sources.");
+	}
 
 	auto should_remove = [](
 		const path& target) -> bool
@@ -384,92 +385,92 @@ void Compile_Final(const GlobalData& globalData)
 	// COMPILE
 	//
 
-    auto check_pyinstaller = []() -> void
-        {
-            string command = "pyinstaller --version";
+	auto check_pyinstaller = []() -> void
+		{
+			string command = "pyinstaller --version";
 
 #if defined(KWIN_ANY)
-            command += " > NUL 2>&1";
+			command += " > NUL 2>&1";
 #else
-            command += " > /dev/null 2>&1";
+			command += " > /dev/null 2>&1";
 #endif
 
-            if (system(command.c_str()) != 0)
-            {
-                KalaMakeCore::ForceClose(
-                    "LANGUAGE_PYTHON",
-                    "Cannot compile because pyinstaller was not found!");
-            }
-        };
+			if (system(command.c_str()) != 0)
+			{
+				KalaMakeCore::ForceClose(
+					"LANGUAGE_PYTHON",
+					"Cannot compile because pyinstaller was not found!");
+			}
+		};
 
 	auto compile = [&globalData]() -> void
-        {
-            string command{};
+		{
+			string command{};
 
-            //set compiler
+			//set compiler
 
-            command = "pyinstaller";
+			command = "pyinstaller";
 
-            //set main python script
+			//set main python script
 
-            command += " \"" + mainPython.string() + "\"";
+			command += " \"" + mainPython.string() + "\"";
 
-            //set name
+			//set name
 
-            command += " --name " + globalData.targetProfile.binaryName;
+			command += " --name " + globalData.targetProfile.binaryName;
 
-            //set compile flags
+			//set compile flags
 
-            vector<string> finalFlags = globalData.targetProfile.compileFlags;
+			vector<string> finalFlags = globalData.targetProfile.compileFlags;
 
-            if (ContainsValue(globalData.targetProfile.customFlags, CustomFlag::PYTHON_ONE_FILE))
-            {
-                finalFlags.push_back("--onefile");
-            }
+			if (ContainsValue(globalData.targetProfile.customFlags, CustomFlag::PYTHON_ONE_FILE))
+			{
+				finalFlags.push_back("--onefile");
+			}
 
-            for (auto& f : finalFlags)
-            {
-                if (!f.starts_with("--")) f = "--" + f;
-            }
-            RemoveDuplicates(finalFlags);
-            for (const auto& f : finalFlags) command += " " + f;
+			for (auto& f : finalFlags)
+			{
+				if (!f.starts_with("--")) f = "--" + f;
+			}
+			RemoveDuplicates(finalFlags);
+			for (const auto& f : finalFlags) command += " " + f;
 
-            //set build dir
+			//set build dir
 
-            command += " --distpath \"" + globalData.targetProfile.buildPath.string() + "\"";
+			command += " --distpath \"" + globalData.targetProfile.buildPath.string() + "\"";
 
-            //set spec file dir
+			//set spec file dir
 
-            command += " --specpath \"" + globalData.targetProfile.buildPath.string() + "\"";
+			command += " --specpath \"" + globalData.targetProfile.buildPath.string() + "\"";
 
-            //set temp file dir
+			//set temp file dir
 
-            command += " --workpath \"" + (globalData.targetProfile.buildPath / string(tempFolderName)).string() + "\"";
-        
-            //compile
+			command += " --workpath \"" + (globalData.targetProfile.buildPath / string(tempFolderName)).string() + "\"";
+		
+			//compile
 
-            bool isAnyNewer{};
+			bool isAnyNewer{};
 
-            file_time_type kmakeTime = last_write_time(globalData.projectFile);
-            file_time_type buildTime = last_write_time(globalData.targetProfile.buildPath);
+			file_time_type kmakeTime = last_write_time(globalData.projectFile);
+			file_time_type buildTime = last_write_time(globalData.targetProfile.buildPath);
 
-            for (const auto& f : globalData.targetProfile.sources)
-            {
-                file_time_type fileTime = last_write_time(f);
+			for (const auto& f : globalData.targetProfile.sources)
+			{
+				file_time_type fileTime = last_write_time(f);
 
-                if (kmakeTime > buildTime
-                    || fileTime > buildTime)
-                {
-                    isAnyNewer = true;
-                    break;
-                }
-            }
+				if (kmakeTime > buildTime
+					|| fileTime > buildTime)
+				{
+					isAnyNewer = true;
+					break;
+				}
+			}
 
-            if (isAnyNewer
-                || is_empty(globalData.targetProfile.buildPath))
-            {
-                //always add noconfirm for folder and one-file to skip all confirmations
-                command += " --noconfirm";
+			if (isAnyNewer
+				|| is_empty(globalData.targetProfile.buildPath))
+			{
+				//always add noconfirm for folder and one-file to skip all confirmations
+				command += " --noconfirm";
 
 				Log::Print(
 					"Starting to compile via '" + command + "'.",
@@ -478,14 +479,14 @@ void Compile_Final(const GlobalData& globalData)
 					0,
 					true);
 
-                Log::Print(" ", true);
+				Log::Print(" ", true);
 
-                if (system(command.c_str()) != 0)
-                {
+				if (system(command.c_str()) != 0)
+				{
 					KalaMakeCore::ForceClose(
 						"LANGUAGE_PYTHON",
 						"Failed to compile '" + globalData.targetProfile.buildPath.string() + "'!");
-                }
+				}
 
 				Log::Print(
 					"Finished compiling to output '" + globalData.targetProfile.buildPath.string() + "'!",
@@ -493,20 +494,20 @@ void Compile_Final(const GlobalData& globalData)
 					LogType::LOG_SUCCESS,
 					0,
 					true);
-            }
-            else
-            {
+			}
+			else
+			{
 				Log::Print(
 					"Skipping compiling to output '" + globalData.targetProfile.buildPath.string() + "' because there are no new source files.",
 					"LANGUAGE_PYTHON",
 					LogType::LOG_INFO,
 					0,
 					true);
-            }
-        };
+			}
+		};
 
-    check_pyinstaller();
-    compile();
+	check_pyinstaller();
+	compile();
 
 	//
 	// POST BUILD ACTIONS

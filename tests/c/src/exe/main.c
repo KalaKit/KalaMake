@@ -2,6 +2,6 @@
 
 int main()
 {
-    print("hello from c!");
-    return 0;
+	print("hello from c!");
+	return 0;
 }

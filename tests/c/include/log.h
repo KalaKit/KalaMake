@@ -4,5 +4,5 @@
 
 void print(char* msg)
 {
-    printf("[LOG] %s\n", msg);
+	printf("[LOG] %s\n", msg);
 }

@@ -18,5 +18,5 @@ using std::string;
 
 LIB_API void print(const string& message)
 {
-    cout << message << "\n";
+	cout << message << "\n";
 }

@@ -14,7 +14,7 @@ KalaMake is a standalone tool for building software and libraries from source co
 
 KalaMake uses files with the `.kmake` extension to define build configurations. A `.kmake` file is a plain text file that can be edited with any text editor and it is not a custom binary format.
 
-The structure of a `.kmake` file is based on two core concepts: **categories** and **fields**. Comments are written using `//` and can be placed at the start of an empty line or at the end of any  existing line. Comments and empty lines are ignored during parsing.
+The structure of a `.kmake` file is based on two core concepts: **categories** and **fields**. Comments are written using `//` for single-line comments, comment structure using `/* */` is not supported, use `//` per line for multi-line comments. Comments and empty lines are ignored during parsing.
 
 Each category may only appear once in a `.kmake` file except profiles as long as their name is unique. The **version** and **global** categories must always be present. Each category except the **version** category contains fields and most fields require a value separated by `: `. Field and category order is irrelevant and you can structure it however you like as long as you understand that the content of one category ends at the start of the next line that starts with `#`. Commas split values only for fields and references that support multiple values.
 
@@ -42,6 +42,8 @@ The references category tells KalaMake what the available references are for the
 
 Example:
 ```
+#version 2.0
+
 #references
 mycompiler: "clang++"
 mystandard: "c++20"
@@ -86,8 +88,9 @@ Available values:
 - executable - creates an executable
 - static - creates a static library
 - shared - creates a shared library
+- object - creates an object file
 
-Static and shared are not supported in Java and Python.
+Static, shared and object are not supported in Java and Python.
     
 ### compilerlauncher
 
@@ -116,6 +119,8 @@ Available values:
 - java
 - python
 - rust
+- nasm
+- masm
     
 ### standard
 
@@ -134,7 +139,7 @@ Available values:
 - c++23
 - c++26
 
-- java8 to java26
+- java8 to java27
 
 - rust15
 - rust18
@@ -144,6 +149,8 @@ Available values:
 - zig
 - py
 - asm
+
+Zig requires the "zig" standard, Python requires the "py" standard and Assembly requires the "asm" standard.
     
 ### targettype
 
@@ -189,7 +196,7 @@ Describes what folder to build the binary into. Accepts relative or full paths. 
 
 ### sources
 
-Describes what sources this binary will use. Supports relative and full paths to existing files and folders. Folders are searched recursively for source files. Can add multiple values. C, C++ and Zig support .o/.obj files.
+Describes what sources this binary will use. Supports relative and full paths to existing files and folders. Folders are searched recursively for source files. Can add multiple values. Assembly, C, C++, Zig and Rust support .o/.obj files.
 
 ### headers
 
@@ -199,11 +206,11 @@ Headers are not supported in Java, Zig, Python and Rust.
 
 ### links
 
-Describes what libraries this binary will link to. Supports relative and full paths to existing library files and system library names without directory paths. Can add multiple values.
+Describes what libraries this binary will link to. Supports relative and full paths to existing library files, library search directories and system library names without directory paths. Can add multiple values.
 
 Java only supports one directory value in the links field. Use it as the directory where your jar libraries are that you wish to include during jpackage phase.
 
-Links are not supported in Zig and Python.
+Links are not supported in Python, all links are ignored for static libraries in Assembly, C and C++.
 
 ### warninglevel
 
@@ -236,6 +243,7 @@ Describes what flags will be added during the compile stage. `-` and `/` are add
 Describes what flags will be added during the link stage. `-` and `/` are added in front of the flag internally. Can add multiple values.
 
 Link flags are not supported in Java, Zig, Python and Rust.
+Link flags are not supported for static libraries in Assembly, C and C++.
 
 ### customflags
 
@@ -278,6 +286,8 @@ The profile category describes an override to the global category or additional 
 Minimal global profile
 
 ```
+#version 2.0
+
 #global
 compiler: "clang-cl"
 standard: "c++20"

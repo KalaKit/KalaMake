@@ -11,6 +11,7 @@
 #include "core/kma_core.hpp"
 #include "core/kma_generate.hpp"
 
+#include "core_utils.hpp"
 #include "log_utils.hpp"
 
 using KalaHeaders::KalaCore::ContainsValue;
@@ -106,91 +107,91 @@ void PreCheck(GlobalData& globalData)
 	//
 
 	if (globalData.targetProfile.buildType == BuildType::INVALID)
-    {
-        KalaMakeCore::ForceClose(
+	{
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_ZIG",
-			"Field 'buildtype' must be assigned in Zig!");
-    }
+			"Field 'buildtype' must be assigned!");
+	}
 
-    //
-    // ENSURE UNSUPPORTED FIELDS ARE NOT USED
-    //
+	//
+	// ENSURE UNSUPPORTED FIELDS ARE NOT USED
+	//
 
-    if (globalData.targetProfile.compilerLauncher != CompilerLauncherType::INVALID)
-    {
-        KalaMakeCore::ForceClose(
+	if (globalData.targetProfile.compilerLauncher != CompilerLauncherType::INVALID)
+	{
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_ZIG",
-			"Field 'compilerlauncher' is not supported in Zig!");
-    }
-    if (!globalData.targetProfile.headers.empty())
-    {
-        KalaMakeCore::ForceClose(
+			"Field 'compilerlauncher' is not supported!");
+	}
+	if (!globalData.targetProfile.headers.empty())
+	{
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_ZIG",
-			"Field 'headers' is not supported in Zig!");
-    }
-    if (globalData.targetProfile.warningLevel != WarningLevel::TYPE_INVALID)
-    {
-        KalaMakeCore::ForceClose(
+			"Field 'headers' is not supported!");
+	}
+	if (globalData.targetProfile.warningLevel != WarningLevel::TYPE_INVALID)
+	{
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_ZIG",
-			"Field 'warninglevel' is not supported in Zig!");
-    }
-    if (!globalData.targetProfile.linkFlags.empty())
-    {
-        KalaMakeCore::ForceClose(
+			"Field 'warninglevel' is not supported!");
+	}
+	if (!globalData.targetProfile.linkFlags.empty())
+	{
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_ZIG",
-			"Field 'linkflags' is not supported in Zig!");
-    }
+			"Field 'linkflags' is not supported!");
+	}
 
-    if (!globalData.targetProfile.defines.empty())
-    {
-        KalaMakeCore::ForceClose(
+	if (!globalData.targetProfile.defines.empty())
+	{
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_ZIG",
-			"Field 'defines' is not supported in Zig!");
-    }
-    if (globalData.targetProfile.jobs != 0)
-    {
-        KalaMakeCore::ForceClose(
+			"Field 'defines' is not supported!");
+	}
+	if (globalData.targetProfile.jobs != 0)
+	{
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_ZIG",
-			"Field 'jobs' is not supported in Zig!");
-    }
+			"Field 'jobs' is not supported!");
+	}
 
 	if (ContainsValue(
 		globalData.targetProfile.customFlags, 
 		CustomFlag::EXPORT_COMPILE_COMMANDS))
 	{
-        KalaMakeCore::ForceClose(
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_ZIG",
-			"Custom flag 'export-compile-commands' is not supported in Zig!");
+			"Custom flag 'export-compile-commands' is not supported!");
 	}
 	if (ContainsValue(
 		globalData.targetProfile.customFlags, 
 		CustomFlag::WARNINGS_AS_ERRORS))
 	{
-        KalaMakeCore::ForceClose(
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_ZIG",
-			"Custom flag 'warnings-as-errors' is not supported in Zig!");
+			"Custom flag 'warnings-as-errors' is not supported!");
 	}
-    if (ContainsValue(
+	if (ContainsValue(
 		globalData.targetProfile.customFlags, 
 		CustomFlag::MSVC_STATIC_RUNTIME))
 	{
-        KalaMakeCore::ForceClose(
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_ZIG",
-			"Custom flag 'msvc-static-runtime' is not supported in Zig!");
+			"Custom flag 'msvc-static-runtime' is not supported!");
 	}
 	if (ContainsValue(
 		globalData.targetProfile.customFlags, 
 		CustomFlag::GENERATE_SYMBOLS))
 	{
-        KalaMakeCore::ForceClose(
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_ZIG",
-			"Custom flag 'generate-symbols' is not supported in Zig!");
+			"Custom flag 'generate-symbols' is not supported!");
 	}
 	if (ContainsValue(
 		globalData.targetProfile.customFlags, 
 		CustomFlag::NO_CONSOLE))
 	{
-        KalaMakeCore::ForceClose(
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_ZIG",
 			"Custom flag 'no-console' is not supported in Java!");
 	}
@@ -198,44 +199,44 @@ void PreCheck(GlobalData& globalData)
 		globalData.targetProfile.customFlags, 
 		CustomFlag::PACKAGE_JAR))
 	{
-        KalaMakeCore::ForceClose(
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_ZIG",
-			"Custom flag 'package-jar' is not supported in Zig!");
+			"Custom flag 'package-jar' is not supported!");
 	}
 	if (ContainsValue(
 		globalData.targetProfile.customFlags, 
 		CustomFlag::JAVA_WIN_CONSOLE))
 	{
-        KalaMakeCore::ForceClose(
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_ZIG",
-			"Custom flag 'java-win-console' is not supported in Zig!");
+			"Custom flag 'java-win-console' is not supported!");
 	}
 	if (ContainsValue(
 		globalData.targetProfile.customFlags, 
 		CustomFlag::EXPORT_JAVA_SLN))
 	{
-        KalaMakeCore::ForceClose(
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_ZIG",
-			"Custom flag 'export-java-sln' is not supported in Zig!");
+			"Custom flag 'export-java-sln' is not supported!");
 	}
 	if (ContainsValue(
 		globalData.targetProfile.customFlags, 
 		CustomFlag::PYTHON_ONE_FILE))
 	{
-        KalaMakeCore::ForceClose(
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_ZIG",
-			"Custom flag 'python-one-file' is not supported in Zig!");
+			"Custom flag 'python-one-file' is not supported!");
 	}
 	
-    if (globalData.targetProfile.binaryType == BinaryType::OBJECT
-        && !globalData.targetProfile.links.empty())
-    {
-        KalaMakeCore::ForceClose(
+	if (globalData.targetProfile.binaryType == BinaryType::OBJECT
+		&& !globalData.targetProfile.links.empty())
+	{
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_ZIG",
 			"Links are not allowed for object output!");
-    }
+	}
 
-    //
+	//
 	// FILTER OUT BAD SOURCE FILES 
 	//
 
@@ -247,19 +248,19 @@ void PreCheck(GlobalData& globalData)
 		{
 			if (!mainZig.empty())
 			{
-                KalaMakeCore::ForceClose(
-				    "LANGUAGE_ZIG",
-				    "Cannot have more than one main Zig script! Please ensure you only have one main.zig or root.zig script, and not both.");
+				KalaMakeCore::ForceClose(
+					"LANGUAGE_ZIG",
+					"Cannot have more than one main Zig script! Please ensure you only have one main.zig or root.zig script, and not both.");
 			}
 
-            if (is_empty(p))
-            {
-                KalaMakeCore::ForceClose(
-				    "LANGUAGE_ZIG",
-				    "Main Zig script was empty!");
-            }
+			if (is_empty(p))
+			{
+				KalaMakeCore::ForceClose(
+					"LANGUAGE_ZIG",
+					"Main Zig script was empty!");
+			}
 
-            mainZig = p;
+			mainZig = p;
 		}
 		
 		if (p.extension() == ".obj"
@@ -269,13 +270,13 @@ void PreCheck(GlobalData& globalData)
 		}
 	}
 
-    if (mainZig.empty()
-        && objFiles.empty())
-    {
-        KalaMakeCore::ForceClose(
-            "LANGUAGE_ZIG",
-            "Did not find main Zig script or any object files! Please ensure main.zig, root.zig or at least one object file is added to sources.");
-    }
+	if (mainZig.empty()
+		&& objFiles.empty())
+	{
+		KalaMakeCore::ForceClose(
+			"LANGUAGE_ZIG",
+			"Did not find main Zig script or any object files! Please ensure main.zig, root.zig or at least one object file is added to sources.");
+	}
 
 	auto should_remove = [](
 		const path& target) -> bool
@@ -415,162 +416,160 @@ void Compile_Final(const GlobalData& globalData)
 	// COMPILE
 	//
 
-    auto compile = [&globalData]() -> void
-        {
-            string command{};
+	auto compile = [&globalData]() -> void
+		{
+			string command{};
 
-            //set compiler
+			//set compiler
 
-            command = "zig";
+			command = "zig";
 
-            //set binary type
+			//set binary type
 
-            switch(globalData.targetProfile.binaryType)
-            {
-            case BinaryType::EXECUTABLE:
-            {
-                command += " build-exe";
-
-#if defined(KLIN_ANY)
-                //add missing libc flag on linux
-                command += " -lc";
-#endif
-
-                break;
-            }
-            case BinaryType::OBJECT:
-            {
-                command += " build-obj";
-                
-                break;
-            }
-            case BinaryType::SHARED:
-            {
-                command += " build-lib -dynamic";
+			switch(globalData.targetProfile.binaryType)
+			{
+			case BinaryType::EXECUTABLE:
+			{
+				command += " build-exe";
 
 #if defined(KLIN_ANY)
-                //use the correct soname for linux
-                command += " --name " + globalData.targetProfile.binaryName;
-
-                //add missing libc flag on linux
-                command += " -lc";
+				//add missing libc flag on linux
+				command += " -lc";
 #endif
 
-                break;
-            }
-            case BinaryType::STATIC:
-            {
-                command += " build-lib";
-                break;
-            }
-            default: break;
-            }
-
-            //set flags
-
-            vector<string> finalFlags = globalData.targetProfile.compileFlags;
-
-            switch (globalData.targetProfile.buildType)
-            {
-            case BuildType::DEBUG:
-            {
-                finalFlags.push_back("-O Debug");
-                break;
-            }
-            case BuildType::RELEASE:
-            {
-                finalFlags.push_back("-O ReleaseFast");
-                if (globalData.targetProfile.binaryType != BinaryType::OBJECT)
-                {
-                    finalFlags.push_back("-fstrip");
-                }
 				break;
-            }
-            case BuildType::MINSIZEREL:
-            {
-                finalFlags.push_back("-O ReleaseSmall");
-                if (globalData.targetProfile.binaryType != BinaryType::OBJECT)
-                {
-                    finalFlags.push_back("-fstrip");
-                }
+			}
+			case BinaryType::OBJECT:
+			{
+				command += " build-obj";
+				
 				break;
-            }
-            case BuildType::RELDEBUG:
-            {
-                finalFlags.push_back("-O ReleaseSafe");
-                break;
-            }
-            default: break;
-            }
+			}
+			case BinaryType::SHARED:
+			{
+				command += " build-lib -dynamic";
 
-            RemoveDuplicates(finalFlags);
+#if defined(KLIN_ANY)
+				//use the correct soname for linux
+				command += " --name " + globalData.targetProfile.binaryName;
+
+				//add missing libc flag on linux
+				command += " -lc";
+#endif
+
+				break;
+			}
+			case BinaryType::STATIC:
+			{
+				command += " build-lib";
+				break;
+			}
+			default: break;
+			}
+
+			//set flags
+
+			vector<string> finalFlags = globalData.targetProfile.compileFlags;
+
+			switch (globalData.targetProfile.buildType)
+			{
+			case BuildType::DEBUG:
+			{
+				finalFlags.push_back("-O Debug");
+				break;
+			}
+			case BuildType::RELEASE:
+			{
+				finalFlags.push_back("-O ReleaseFast");
+				if (globalData.targetProfile.binaryType != BinaryType::OBJECT)
+				{
+					finalFlags.push_back("-fstrip");
+				}
+				break;
+			}
+			case BuildType::MINSIZEREL:
+			{
+				finalFlags.push_back("-O ReleaseSmall");
+				if (globalData.targetProfile.binaryType != BinaryType::OBJECT)
+				{
+					finalFlags.push_back("-fstrip");
+				}
+				break;
+			}
+			case BuildType::RELDEBUG:
+			{
+				finalFlags.push_back("-O ReleaseSafe");
+				break;
+			}
+			default: break;
+			}
+
+			RemoveDuplicates(finalFlags);
 
 			for (const auto& f : finalFlags)
 			{
 				command += " " + f;
 			}
 
-            //set target type
+			//set target type
 
-            switch(globalData.targetProfile.targetType)
-            {
-            case TargetType::LINUX_GNU:
-            {
-                command += " -target " + string(target_type_zig_linux_gnu);
-                break;
-            }
-            case TargetType::LINUX_MUSL:
-            {
-                command += " -target " + string(target_type_zig_linux_musl);
-                break;
-            }
-            case TargetType::WINDOWS_MSVC:
-            {
-                command += " -target " + string(target_type_zig_windows_msvc);
-                break;
-            }
-            case TargetType::WINDOWS_GNU:
-            {
-                command += " -target " + string(target_type_zig_windows_gnu);
-                break;
-            }
-            default: break;
-            }
+			switch(globalData.targetProfile.targetType)
+			{
+			case TargetType::LINUX_GNU:
+			{
+				command += " -target " + string(target_type_zig_linux_gnu);
+				break;
+			}
+			case TargetType::LINUX_MUSL:
+			{
+				command += " -target " + string(target_type_zig_linux_musl);
+				break;
+			}
+			case TargetType::WINDOWS_MSVC:
+			{
+				command += " -target " + string(target_type_zig_windows_msvc);
+				break;
+			}
+			case TargetType::WINDOWS_GNU:
+			{
+				command += " -target " + string(target_type_zig_windows_gnu);
+				break;
+			}
+			default: break;
+			}
 
-            //set main source
+			//set main source
 
-            if (!mainZig.empty()) command += " \"" + mainZig.string() + "\"";
-            
-            //set object files
-            
-            for (const path& p : objFiles)
-            {
-                command += " \"" + p.string() + "\"";
-            }
+			if (!mainZig.empty()) command += " \"" + mainZig.string() + "\"";
+			
+			//set object files
+			
+			for (const path& p : objFiles)
+			{
+				command += " \"" + p.string() + "\"";
+			}
 
-            //set links
+			//set links
 
-            for (const auto& l : globalData.targetProfile.links)
-            {
-				if (!path(l).has_extension())
+			for (const auto& l : globalData.targetProfile.links)
+			{
+				if (is_directory(l))
+				{
+					command += " -L\"" + l.string() + "\"";
+				}
+				else if (!path(l).has_extension())
 				{
 					command += " -l" + l.string();
 				}
 				else
 				{
-					path lpath = l;
-					path lpathDir = lpath.parent_path();
-					string lpathName = lpath.stem().string();
-
-                    if (lpathName.starts_with("lib")) lpathName = lpathName.substr(3);
-
-					command += " -L\"" + lpathDir.string() + "\" -l" + lpathName;
+					command += " \"" + l.string() + "\"";
 				}
-            }
+			}
 
-            //set output data
+			//set output data
 
-            path buildPath = globalData.targetProfile.buildPath;
+			path buildPath = globalData.targetProfile.buildPath;
 			string binaryName = globalData.targetProfile.binaryName;
 
 			bool isOnLinux{};
@@ -578,7 +577,7 @@ void Compile_Final(const GlobalData& globalData)
 			isOnLinux = true;
 #endif
 
-            string extension{};
+			string extension{};
 			if (globalData.targetProfile.binaryType == BinaryType::EXECUTABLE)
 			{
 				if (isOnLinux) command += " -rpath \\$ORIGIN";
@@ -598,21 +597,21 @@ void Compile_Final(const GlobalData& globalData)
 			}
 			else if (globalData.targetProfile.binaryType == BinaryType::OBJECT)
 			{
-                if ((isOnLinux
-                    && globalData.targetProfile.targetType == TargetType::INVALID)
-                    || globalData.targetProfile.targetType == TargetType::LINUX_GNU
-                    || globalData.targetProfile.targetType == TargetType::LINUX_MUSL)
-                {
-                    
-                    if (!binaryName.ends_with(".o")) extension = ".o";
-                }
-                else if ((!isOnLinux
-                    && globalData.targetProfile.targetType == TargetType::INVALID)
-                    || globalData.targetProfile.targetType == TargetType::WINDOWS_MSVC
-                    || globalData.targetProfile.targetType == TargetType::WINDOWS_GNU)
-                {
-                    if (!binaryName.ends_with(".obj")) extension = ".obj";
-                }
+				if ((isOnLinux
+					&& globalData.targetProfile.targetType == TargetType::INVALID)
+					|| globalData.targetProfile.targetType == TargetType::LINUX_GNU
+					|| globalData.targetProfile.targetType == TargetType::LINUX_MUSL)
+				{
+					
+					if (!binaryName.ends_with(".o")) extension = ".o";
+				}
+				else if ((!isOnLinux
+					&& globalData.targetProfile.targetType == TargetType::INVALID)
+					|| globalData.targetProfile.targetType == TargetType::WINDOWS_MSVC
+					|| globalData.targetProfile.targetType == TargetType::WINDOWS_GNU)
+				{
+					if (!binaryName.ends_with(".obj")) extension = ".obj";
+				}
 			}
 			else if (globalData.targetProfile.binaryType == BinaryType::SHARED)
 			{
@@ -648,9 +647,9 @@ void Compile_Final(const GlobalData& globalData)
 
 			path outputPath = path(buildPath / string(binaryName + extension));
 
-            //set output path
+			//set output path
 
-            command += " -femit-bin=\"" + outputPath.string() + "\"";
+			command += " -femit-bin=\"" + outputPath.string() + "\"";
 
 #if defined(KWIN_ANY)
 			if (globalData.targetProfile.binaryType == BinaryType::SHARED)
@@ -660,15 +659,15 @@ void Compile_Final(const GlobalData& globalData)
 			}
 #endif
 
-            //compile
+			//compile
 
-            bool isAnyNewer{};
+			bool isAnyNewer{};
 
-            file_time_type kmakeTime = last_write_time(globalData.projectFile);
+			file_time_type kmakeTime = last_write_time(globalData.projectFile);
 
-            if (exists(outputPath))
-            {
-                file_time_type outputWriteTime = last_write_time(outputPath);
+			if (exists(outputPath))
+			{
+				file_time_type outputWriteTime = last_write_time(outputPath);
 
 				if (kmakeTime > outputWriteTime) isAnyNewer = true;
 
@@ -684,23 +683,23 @@ void Compile_Final(const GlobalData& globalData)
 					}
 				}
 
-                if (!isAnyNewer)
-                {
-                    for (const auto& l : globalData.targetProfile.links)
-                    {
-                        if (exists(l)
-                            && outputWriteTime < last_write_time(l))
-                        {
-                            isAnyNewer = true;
-                            break;
-                        }
-                    }
-                }
-            }
+				if (!isAnyNewer)
+				{
+					for (const auto& l : globalData.targetProfile.links)
+					{
+						if (exists(l)
+							&& outputWriteTime < last_write_time(l))
+						{
+							isAnyNewer = true;
+							break;
+						}
+					}
+				}
+			}
 
-            if (isAnyNewer
-                || !exists(outputPath))
-            {
+			if (isAnyNewer
+				|| !exists(outputPath))
+			{
 				Log::Print(
 					"Starting to compile via '" + command + "'.",
 					"LANGUAGE_ZIG",
@@ -708,14 +707,14 @@ void Compile_Final(const GlobalData& globalData)
 					0,
 					true);
 
-                Log::Print(" ", true);
+				Log::Print(" ", true);
 
-                if (system(command.c_str()) != 0)
-                {
+				if (system(command.c_str()) != 0)
+				{
 					KalaMakeCore::ForceClose(
 						"LANGUAGE_ZIG",
 						"Failed to compile '" + outputPath.string() + "'!");
-                }
+				}
 
 				Log::Print(
 					"Finished compiling to output '" + outputPath.string() + "'!",
@@ -723,21 +722,21 @@ void Compile_Final(const GlobalData& globalData)
 					LogType::LOG_SUCCESS,
 					0,
 					true);
-            }
-            else
-            {
+			}
+			else
+			{
 				Log::Print(
 					"Skipping compiling to output '" + outputPath.string() + "' because there are no new source files.",
 					"LANGUAGE_ZIG",
 					LogType::LOG_INFO,
 					0,
 					true);
-            }
-        };
+			}
+		};
 
-    compile();
+	compile();
 
-    //
+	//
 	// POST BUILD ACTIONS
 	//
 

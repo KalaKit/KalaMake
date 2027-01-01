@@ -171,18 +171,18 @@ void PreCheck(GlobalData& globalData)
 	// ENSURE REQUIRED FIELDS ARE NOT MISSING
 	//
 
-    if (globalData.targetProfile.standard == StandardType::INVALID)
-    {
-        KalaMakeCore::ForceClose(
+	if (globalData.targetProfile.standard == StandardType::INVALID)
+	{
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_C_CPP",
-			"Field 'standard' must be assigned in C and C++!");
-    }
+			"Field 'standard' must be assigned!");
+	}
 	if (globalData.targetProfile.buildType == BuildType::INVALID)
-    {
-        KalaMakeCore::ForceClose(
+	{
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_C_CPP",
-			"Field 'buildtype' must be assigned in C and C++!");
-    }
+			"Field 'buildtype' must be assigned!");
+	}
 	if (globalData.targetProfile.targetType == TargetType::INVALID)
 	{
 #if defined(KWIN_ANY)
@@ -192,41 +192,51 @@ void PreCheck(GlobalData& globalData)
 #endif
 	}
 
-    //
-    // ENSURE UNSUPPORTED FIELDS ARE NOT USED
-    //
+	//
+	// ENSURE UNSUPPORTED FIELDS ARE NOT USED
+	//
 
 	if (ContainsValue(
 		globalData.targetProfile.customFlags, 
 		CustomFlag::PACKAGE_JAR))
 	{
-        KalaMakeCore::ForceClose(
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_C_CPP",
-			"Custom flag 'package-jar' is not supported in C and C++!");
+			"Custom flag 'package-jar' is not supported!");
 	}
 	if (ContainsValue(
 		globalData.targetProfile.customFlags, 
 		CustomFlag::JAVA_WIN_CONSOLE))
 	{
-        KalaMakeCore::ForceClose(
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_C_CPP",
-			"Custom flag 'java-win-console' is not supported in C and C++!");
+			"Custom flag 'java-win-console' is not supported!");
 	}
 	if (ContainsValue(
 		globalData.targetProfile.customFlags, 
 		CustomFlag::EXPORT_JAVA_SLN))
 	{
-        KalaMakeCore::ForceClose(
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_C_CPP",
-			"Custom flag 'export-java-sln' is not supported in C and C++!");
+			"Custom flag 'export-java-sln' is not supported!");
 	}
 	if (ContainsValue(
 		globalData.targetProfile.customFlags, 
 		CustomFlag::PYTHON_ONE_FILE))
 	{
-        KalaMakeCore::ForceClose(
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_C_CPP",
-			"Custom flag 'python-one-file' is not supported in C and C++!");
+			"Custom flag 'python-one-file' is not supported!");
+	}
+	
+	if (globalData.targetProfile.binaryType == BinaryType::STATIC)
+	{
+		if (!globalData.targetProfile.linkFlags.empty())
+		{
+			KalaMakeCore::ForceClose(
+				"LANGUAGE_C_CPP",
+				"Link flags are not supported for static libraries!");
+		}
 	}
 
 	//
@@ -283,13 +293,13 @@ void PreCheck(GlobalData& globalData)
 	}
 #endif
 	
-    if (globalData.targetProfile.binaryType == BinaryType::OBJECT
-        && !globalData.targetProfile.links.empty())
-    {
-        KalaMakeCore::ForceClose(
+	if (globalData.targetProfile.binaryType == BinaryType::OBJECT
+		&& !globalData.targetProfile.links.empty())
+	{
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_C_CPP",
 			"Links are not allowed for object output!");
-    }
+	}
 
 	//
 	// FILTER OUT BAD SOURCE FILES 
@@ -575,12 +585,12 @@ void Compile_Final(const GlobalData& globalData)
 				KalaMakeCore::GetStandardTypes(),
 				standard);
 
-            if (!standard.starts_with("c"))
-            {
+			if (!standard.starts_with("c"))
+			{
 				KalaMakeCore::ForceClose(
 					"LANGUAGE_C_CPP",
 					"Unsupported standard type '" + string(standard) + "' was passed to C/C++ compiler!");
-            }
+			}
 
 			string standardArg = isMSVC
 				? frontArg + "std:"
@@ -900,7 +910,9 @@ void Compile_Final(const GlobalData& globalData)
 				&command,
 				&objFront]() -> void
 				{
-					if (ContainsValue(globalData.targetProfile.customFlags,CustomFlag::EXPORT_COMPILE_COMMANDS))
+					if (ContainsValue(
+						globalData.targetProfile.customFlags,
+						CustomFlag::EXPORT_COMPILE_COMMANDS))
 					{
 						path fullBuildPath = buildPath.is_absolute()
 							? buildPath
@@ -918,7 +930,11 @@ void Compile_Final(const GlobalData& globalData)
 							perFileCommand += " " + objFront + " \"" + objPath.string() + "\"";
 
 							string rfs{};
-							(void)RemoveFromString(perFileCommand, "\"", rfs, true);
+							(void)RemoveFromString(
+								perFileCommand, 
+								"\"", 
+								rfs, 
+								true);
 
 							commands.push_back(
 							{
@@ -1044,10 +1060,6 @@ void Compile_Final(const GlobalData& globalData)
 		&globalData,
 		&frontArg](const vector<path>& objFiles) -> void
 		{
-			string sharedArg = globalData.targetProfile.binaryType == BinaryType::SHARED
-				? (isMSVC ? "/LD" : "-shared")
-				: string{};
-
 			string command{};
 
 			//set compiler launcher
@@ -1218,7 +1230,7 @@ void Compile_Final(const GlobalData& globalData)
 			}
 			else if (globalData.targetProfile.binaryType == BinaryType::OBJECT)
 			{
-                //empty because object files are already handled separately anyway
+				//empty because object files are already handled separately anyway
 			}
 			else if (globalData.targetProfile.binaryType == BinaryType::SHARED)
 			{
@@ -1271,7 +1283,8 @@ void Compile_Final(const GlobalData& globalData)
 
 			//set links
 
-			if (!globalData.targetProfile.links.empty())
+			if (globalData.targetProfile.binaryType != BinaryType::STATIC
+				&& !globalData.targetProfile.links.empty())
 			{
 				for (const path& l : globalData.targetProfile.links)
 				{

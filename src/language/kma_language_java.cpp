@@ -8,6 +8,7 @@
 #include <filesystem>
 #include <fstream>
 
+#include "core_utils.hpp"
 #include "log_utils.hpp"
 #include "file_utils.hpp"
 
@@ -147,106 +148,106 @@ void PreCheck(GlobalData& globalData)
 	// ENSURE REQUIRED FIELDS ARE NOT MISSING
 	//
 
-    if (globalData.targetProfile.standard == StandardType::INVALID)
-    {
-        KalaMakeCore::ForceClose(
+	if (globalData.targetProfile.standard == StandardType::INVALID)
+	{
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_JAVA",
-			"Field 'standard' must be assigned in Java!");
-    }
+			"Field 'standard' must be assigned!");
+	}
 	if (globalData.targetProfile.buildType == BuildType::INVALID)
-    {
-        KalaMakeCore::ForceClose(
+	{
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_JAVA",
-			"Field 'buildtype' must be assigned in Java!");
-    }
+			"Field 'buildtype' must be assigned!");
+	}
 
-    //
-    // ENSURE UNSUPPORTED FIELDS ARE NOT USED
-    //
+	//
+	// ENSURE UNSUPPORTED FIELDS ARE NOT USED
+	//
 
-    if (globalData.targetProfile.binaryType != BinaryType::EXECUTABLE)
-    {
-        KalaMakeCore::ForceClose(
+	if (globalData.targetProfile.binaryType != BinaryType::EXECUTABLE)
+	{
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_JAVA",
 			"Java only supports executables!");
-    }
-    if (globalData.targetProfile.compilerLauncher != CompilerLauncherType::INVALID)
-    {
-        KalaMakeCore::ForceClose(
+	}
+	if (globalData.targetProfile.compilerLauncher != CompilerLauncherType::INVALID)
+	{
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_JAVA",
-			"Field 'compilerlauncher' is not supported in Java!");
-    }
-    if (globalData.targetProfile.targetType != TargetType::INVALID)
-    {
-        KalaMakeCore::ForceClose(
+			"Field 'compilerlauncher' is not supported!");
+	}
+	if (globalData.targetProfile.targetType != TargetType::INVALID)
+	{
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_JAVA",
-			"Field 'targettype' is not supported in Java!");
-    }
-    if (!globalData.targetProfile.headers.empty())
-    {
-        KalaMakeCore::ForceClose(
+			"Field 'targettype' is not supported!");
+	}
+	if (!globalData.targetProfile.headers.empty())
+	{
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_JAVA",
-			"Field 'headers' is not supported in Java!");
-    }
-    if (globalData.targetProfile.warningLevel != WarningLevel::TYPE_INVALID)
-    {
-        KalaMakeCore::ForceClose(
+			"Field 'headers' is not supported!");
+	}
+	if (globalData.targetProfile.warningLevel != WarningLevel::TYPE_INVALID)
+	{
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_JAVA",
-			"Field 'warninglevel' is not supported in Java!");
-    }
-    if (!globalData.targetProfile.linkFlags.empty())
-    {
-        KalaMakeCore::ForceClose(
+			"Field 'warninglevel' is not supported!");
+	}
+	if (!globalData.targetProfile.linkFlags.empty())
+	{
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_JAVA",
-			"Field 'linkflags' is not supported in Java!");
-    }
+			"Field 'linkflags' is not supported!");
+	}
 
-    if (globalData.targetProfile.jobs != 0)
-    {
-        KalaMakeCore::ForceClose(
+	if (globalData.targetProfile.jobs != 0)
+	{
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_JAVA",
-			"Field 'jobs' is not supported in Java!");
-    }
+			"Field 'jobs' is not supported!");
+	}
 
 	if (ContainsValue(
 			globalData.targetProfile.customFlags, 
 			CustomFlag::EXPORT_COMPILE_COMMANDS))
 	{
-        KalaMakeCore::ForceClose(
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_JAVA",
-			"Custom flag 'export-compile-commands' is not supported in Java!");
+			"Custom flag 'export-compile-commands' is not supported!");
 	}
-    if (ContainsValue(
+	if (ContainsValue(
 		globalData.targetProfile.customFlags, 
 		CustomFlag::MSVC_STATIC_RUNTIME))
 	{
-        KalaMakeCore::ForceClose(
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_JAVA",
-			"Custom flag 'msvc-static-runtime' is not supported in Java!");
+			"Custom flag 'msvc-static-runtime' is not supported!");
 	}
 	if (ContainsValue(
 		globalData.targetProfile.customFlags, 
 		CustomFlag::GENERATE_SYMBOLS))
 	{
-        KalaMakeCore::ForceClose(
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_JAVA",
-			"Custom flag 'generate-symbols' is not supported in Java!");
+			"Custom flag 'generate-symbols' is not supported!");
 	}
 	if (ContainsValue(
 		globalData.targetProfile.customFlags, 
 		CustomFlag::NO_CONSOLE))
 	{
-        KalaMakeCore::ForceClose(
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_JAVA",
-			"Custom flag 'no-console' is not supported in Java!");
+			"Custom flag 'no-console' is not supported!");
 	}
-    if (ContainsValue(
+	if (ContainsValue(
 		globalData.targetProfile.customFlags, 
 		CustomFlag::PYTHON_ONE_FILE))
 	{
-        KalaMakeCore::ForceClose(
+		KalaMakeCore::ForceClose(
 			"LANGUAGE_JAVA",
-			"Custom flag 'python-one-file' is not supported in Java!");
+			"Custom flag 'python-one-file' is not supported!");
 	}
 
 	if (!globalData.targetProfile.links.empty())
@@ -255,7 +256,7 @@ void PreCheck(GlobalData& globalData)
 		{
 			KalaMakeCore::ForceClose(
 				"LANGUAGE_JAVA",
-				"Field 'links' only allows one value in Java!");
+				"Field 'links' only allows one value!");
 		}
 		if (!is_directory(globalData.targetProfile.links[0]))
 		{
@@ -282,7 +283,7 @@ void PreCheck(GlobalData& globalData)
 		}
 	}
 
-    //
+	//
 	// FILTER OUT BAD SOURCE FILES 
 	//
 
@@ -293,19 +294,19 @@ void PreCheck(GlobalData& globalData)
 		{
 			if (!mainJava.empty())
 			{
-                KalaMakeCore::ForceClose(
-				    "LANGUAGE_JAVA",
-				    "Cannot have more than one main Java script! Please ensure you only have one Main.java or main.java script, and not both.");
+				KalaMakeCore::ForceClose(
+					"LANGUAGE_JAVA",
+					"Cannot have more than one main Java script! Please ensure you only have one Main.java or main.java script, and not both.");
 			}
 
-            if (is_empty(p))
-            {
-                KalaMakeCore::ForceClose(
-				    "LANGUAGE_JAVA",
-				    "Main Java script was empty!");
-            }
+			if (is_empty(p))
+			{
+				KalaMakeCore::ForceClose(
+					"LANGUAGE_JAVA",
+					"Main Java script was empty!");
+			}
 
-            mainJava = p;
+			mainJava = p;
 
 			auto get_package_name = []() -> string
 				{
@@ -336,12 +337,12 @@ void PreCheck(GlobalData& globalData)
 		}
 	}
 
-    if (mainJava.empty())
-    {
-        KalaMakeCore::ForceClose(
-            "LANGUAGE_JAVA",
-            "Did not find main Java script! Please ensure Main.java or main.java is added to sources.");
-    }
+	if (mainJava.empty())
+	{
+		KalaMakeCore::ForceClose(
+			"LANGUAGE_JAVA",
+			"Did not find main Java script! Please ensure Main.java or main.java is added to sources.");
+	}
 
 	auto should_remove = [](
 		const path& target) -> bool
@@ -491,12 +492,12 @@ void Compile_Final(const GlobalData& globalData)
 					"Failed to get standard because its string was invalid! Reason: " + err);
 			}
 
-            if (!standard.starts_with("java"))
-            {
+			if (!standard.starts_with("java"))
+			{
 				KalaMakeCore::ForceClose(
 					"LANGUAGE_JAVA",
 					"Unsupported standard type '" + string(standard) + "' was passed to Java compiler!");
-            }
+			}
 
 			command += "--release " + string(standard).erase(0, 4);
 
