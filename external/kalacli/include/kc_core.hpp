@@ -22,44 +22,44 @@ namespace KalaCLI
 	using std::filesystem::path;
 	
 	//Prefix required in front of all commands
-    static constexpr string_view COMMAND_PREFIX = "--";
+	static constexpr string_view COMMAND_PREFIX = "--";
 
-    //How many newest lines to keep if console or external application keeps adding lines
-    static constexpr u32 MAX_PAGE_LINES = 10000;
+	//How many newest lines to keep if console or external application keeps adding lines
+	static constexpr u32 MAX_PAGE_LINES = 10000;
 
 	//How many characters can be written into the text box
 	static constexpr u32 MAX_INPUT_LENGTH = 1000;
-    //How far back to store typed text history
+	//How far back to store typed text history
 	//after enter was pressed and text was cleared from input box
-    static constexpr u32 MAX_TYPED_TEXT_HISTORY = 100;
-    
-    enum class CommandPrintType
-    {
-    	//Do not print any typed messages
-    	NONE,
-    	//Print only real typed commands
-    	COMMANDS,
+	static constexpr u32 MAX_TYPED_TEXT_HISTORY = 100;
+	
+	enum class CommandPrintType
+	{
+		//Do not print any typed messages
+		NONE,
+		//Print only real typed commands
+		COMMANDS,
 		//Print all typed messages
-    	ALL
-    };
+		ALL
+	};
 
-    enum class PageDirection
-    {
+	enum class PageDirection
+	{
 		//Nth row from bottom
-        UP,
+		UP,
 		//Nth row from top
-        DOWN
-    };
+		DOWN
+	};
 
-    enum class TextRange
-    {
+	enum class TextRange
+	{
 		//All content in page box
-        ALL,
+		ALL,
 		//Content currently visible in page box
-        VISIBLE,
+		VISIBLE,
 		//Content within hovered row in page view
 		HIGHLIGHTED_ROW
-    };
+	};
 
 	struct LIB_API Command
 	{
